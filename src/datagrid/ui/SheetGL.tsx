@@ -137,6 +137,10 @@ export interface SheetGLProps {
   onScrollChange?: (pos: { top: number; left: number }) => void;
   /** Custom export callback (e.g. for Excel export modal or custom export pipeline) */
   onExport?: () => void;
+  /** Custom Excel export callback receiving visible columns & grid context */
+  onExportExcel?: (ctx: import('../types/grid').GridExportContext) => void;
+  /** Custom CSV export callback receiving visible columns & grid context */
+  onExportCsv?: (ctx: import('../types/grid').GridExportContext) => void;
 
   /** Navigation direction when Enter key commits cell edit: 'down' | 'right' | 'auto' (default: 'auto' which moves right on inserted rows and down on existing rows) */
   enterNavigation?: 'down' | 'right' | 'auto';
@@ -308,6 +312,8 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
     storageKey,
     onScrollChange,
     onExport,
+    onExportExcel,
+    onExportCsv,
     groupBy: userGroupBy,
     expandedGroupKeys: userExpandedGroupKeys,
     onGroupExpansionChanged,
@@ -1209,21 +1215,47 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
   // ============================================================================
   // CSV & EXCEL EXPORT ENGINE
   // ============================================================================
+  const buildExportContext = useCallback((): import('../types/grid').GridExportContext => {
+    const exportCols = ExportEngine.getExportableColumns(geometryRef.current.columns);
+    const columnTitles: Record<string, string> = {};
+    for (const c of exportCols) {
+      columnTitles[c.id] = c.title || c.id;
+    }
+    return {
+      visibleColumnIds: exportCols.map((c) => c.id),
+      columnTitles,
+      selectedRowKeys: Array.from(selectedRowKeysSet),
+      totalRowCount: rawStore.getRowCount(),
+    };
+  }, [rawStore, selectedRowKeysSet]);
+
   const exportCsv = useCallback((filename?: string) => {
     if (permissions.allowExport === false) return;
+    if (onExportCsv) {
+      onExportCsv(buildExportContext());
+      return;
+    }
     if (onExport) {
       onExport();
       return;
     }
     const safeFilename = typeof filename === 'string' && filename.trim() ? filename.trim() : undefined;
     ExportEngine.exportAsCsv(geometryRef.current.columns, rawStore, safeFilename);
-  }, [permissions.allowExport, onExport, rawStore]);
+  }, [permissions.allowExport, onExportCsv, onExport, buildExportContext, rawStore]);
 
   const exportExcel = useCallback((filename?: string) => {
     if (permissions.allowExport === false) return;
+    if (onExportExcel) {
+      onExportExcel(buildExportContext());
+      return;
+    }
+    if (onExport) {
+      onExport();
+      return;
+    }
     const safeFilename = typeof filename === 'string' && filename.trim() ? filename.trim() : undefined;
     ExportEngine.exportAsExcel(geometryRef.current.columns, rawStore, safeFilename);
-  }, [permissions.allowExport, rawStore]);
+  }, [permissions.allowExport, onExportExcel, onExport, buildExportContext, rawStore]);
 
   // 6b. Expose Imperative GridApi
   const gridApi = useMemo<GridApi>(

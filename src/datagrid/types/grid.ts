@@ -604,6 +604,13 @@ export interface GridToolbarConfig {
   customItems?: GridToolbarCustomItem[];
 }
 
+export interface GridExportContext {
+  visibleColumnIds: string[];
+  columnTitles: Record<string, string>;
+  selectedRowKeys: Array<string | number>;
+  totalRowCount: number;
+}
+
 export type SelectionStatMetric = 'cells' | 'count' | 'numeric' | 'sum' | 'avg' | 'min' | 'max';
 
 export interface GridSummaryItemConfig {

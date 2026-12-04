@@ -39,7 +39,21 @@ export class ExportEngine {
    * Filter and order exportable columns (skips synthetic selection columns and hidden columns).
    */
   public static getExportableColumns(columns: ColumnDef[]): ColumnDef[] {
-    return columns.filter((c) => c.id !== '__selection__' && c.visible !== false);
+    return columns.filter(
+      (c) => c.id !== '__selection__' && c.id !== '__selection' && c.type !== 'action' && c.visible !== false
+    );
+  }
+
+  /**
+   * Neutralizes spreadsheet formula injection (=, +, -, @, tab, CR) in exported cell strings.
+   */
+  public static sanitizeFormulaInjection(val: string): string {
+    if (!val) return val;
+    const first = val.charAt(0);
+    if (first === '=' || first === '+' || first === '-' || first === '@' || first === '\t' || first === '\r') {
+      return `'${val}`;
+    }
+    return val;
   }
 
   /**
@@ -129,7 +143,7 @@ export class ExportEngine {
 
       const rowValues = exportCols.map((c) => {
         const raw = vRow.data[c.id];
-        const formatted = this.getFormattedValue(c, raw);
+        const formatted = this.sanitizeFormulaInjection(this.getFormattedValue(c, raw));
         return this.escapeCsvField(formatted, delimiter);
       });
       lines.push(rowValues.join(delimiter));
@@ -237,7 +251,7 @@ export class ExportEngine {
         }
 
         // String representation
-        const formatted = this.getFormattedValue(c, raw);
+        const formatted = this.sanitizeFormulaInjection(this.getFormattedValue(c, raw));
         return `    <Cell ss:StyleID="Default"><Data ss:Type="String">${this.escapeXml(formatted)}</Data></Cell>`;
       });
 
