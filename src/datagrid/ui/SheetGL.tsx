@@ -48,6 +48,7 @@ import { RowDetailDrawer, MasterDetailConfig } from '../overlays/RowDetailDrawer
 import { ToolBar } from './ToolBar';
 import { FormulaBar } from './FormulaBar';
 import { SummaryFooter, SelectionSummaryStats } from './SummaryFooter';
+import { GridPreloaderOverlay } from './GridPreloaderOverlay';
 import { MaterialIcon } from './MaterialIcon';
 import { LocalDataStore } from '../data/LocalDataStore';
 import { initDefaultColumnPlugins } from '../columns/initPlugins';
@@ -141,6 +142,8 @@ export interface SheetGLProps {
   onExportExcel?: (ctx: import('../types/grid').GridExportContext) => void;
   /** Custom CSV export callback receiving visible columns & grid context */
   onExportCsv?: (ctx: import('../types/grid').GridExportContext) => void;
+  /** Base filename (without extension/date) for built-in Excel/CSV exports */
+  exportFileName?: string;
 
   /** Navigation direction when Enter key commits cell edit: 'down' | 'right' | 'auto' (default: 'auto' which moves right on inserted rows and down on existing rows) */
   enterNavigation?: 'down' | 'right' | 'auto';
@@ -198,6 +201,10 @@ export interface SheetGLProps {
   /** Callback fired when a group row is expanded or collapsed */
   onGroupExpansionChanged?: (expandedKeys: Set<string>) => void;
 
+  /** Whether the grid is currently loading data; displays a built-in preloader instead of the empty state */
+  loading?: boolean;
+  /** Optional custom message displayed inside the built-in loading preloader */
+  loadingText?: string;
   style?: React.CSSProperties;
   className?: string;
 }
@@ -314,9 +321,12 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
     onExport,
     onExportExcel,
     onExportCsv,
+    exportFileName,
     groupBy: userGroupBy,
     expandedGroupKeys: userExpandedGroupKeys,
     onGroupExpansionChanged,
+    loading = false,
+    loadingText,
     style,
     className,
   },
@@ -370,7 +380,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
     rawStore.setBatchMode?.(batchEditMode);
   }, [rawStore, batchEditMode]);
 
-  const requestRenderRef = useRef<() => void>(() => {});
+  const requestRenderRef = useRef<() => void>(() => { });
   const [storeVersion, setStoreVersion] = useState<number>(0);
 
   // 2b. Unified Enterprise Row Grouping Pipeline (RowGroupingEngine + ToolBar groups sync)
@@ -388,8 +398,8 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
     userExpandedGroupKeys
       ? false
       : initialGroups.length > 0
-      ? initialGroups.some((g) => Boolean(g.isExpanded))
-      : true
+        ? initialGroups.some((g) => Boolean(g.isExpanded))
+        : true
   );
   const [internalExpandedGroupKeys, setInternalExpandedGroupKeys] = useState<Set<string>>(
     () => new Set(userExpandedGroupKeys || [])
@@ -599,6 +609,25 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
   }, [rawStore, groupedProjection, toggleGroupKey, handleExpandAllGroups, handleCollapseAllGroups]);
 
   const effectiveStore = store;
+
+  // 2d. Async Store Loading Lifecycle Subscription
+  const [storeLoading, setStoreLoading] = useState<boolean>(false);
+  useEffect(() => {
+    setStoreLoading(false);
+    const onLoading = () => setStoreLoading(true);
+    const onLoaded = () => setStoreLoading(false);
+    const onError = () => setStoreLoading(false);
+    rawStore.on?.('loading', onLoading);
+    rawStore.on?.('loaded', onLoaded);
+    rawStore.on?.('error', onError);
+    return () => {
+      rawStore.off?.('loading', onLoading);
+      rawStore.off?.('loaded', onLoaded);
+      rawStore.off?.('error', onError);
+    };
+  }, [rawStore]);
+
+  const isGridLoading = Boolean(loading || (storeLoading && effectiveStore.getRowCount() === 0));
 
   // 3. Theme Resolution
   const [currentThemeName, setCurrentThemeName] = useState<ThemeInput>(userTheme);
@@ -1126,6 +1155,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
         activeFilterColumnIds,
         fillDragRange: fillDragState?.targetRange || null,
         loadingRowKeys: loadingRowKeysRef.current,
+        isLoading: isGridLoading,
         permissions,
         selectionMode: rowSelectionMode,
         selectedRowKeys: selectedRowKeysSet,
@@ -1155,6 +1185,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
     getRowStyle,
     onRowPrepared,
     keyField,
+    isGridLoading,
   ]);
 
   requestRenderRef.current = requestRender;
@@ -1210,7 +1241,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
     });
   }, [store, resolvedTheme, handleSetColumnWidth]);
 
-  const openEditorRef = useRef<(row: number, col: number, initialChar?: string) => void>(() => {});
+  const openEditorRef = useRef<(row: number, col: number, initialChar?: string) => void>(() => { });
 
   // ============================================================================
   // CSV & EXCEL EXPORT ENGINE
@@ -1239,9 +1270,17 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
       onExport();
       return;
     }
-    const safeFilename = typeof filename === 'string' && filename.trim() ? filename.trim() : undefined;
+    const baseName = (exportFileName || storageKey || 'sheetgl_export')
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '_')
+      .replace(/\.(xls|xlsx|csv)$/i, '');
+    const dateSuffix = new Date().toISOString().slice(0, 10);
+    const safeFilename =
+      typeof filename === 'string' && filename.trim()
+        ? filename.trim()
+        : `${baseName}_${dateSuffix}.csv`;
     ExportEngine.exportAsCsv(geometryRef.current.columns, rawStore, safeFilename);
-  }, [permissions.allowExport, onExportCsv, onExport, buildExportContext, rawStore]);
+  }, [permissions.allowExport, onExportCsv, onExport, buildExportContext, exportFileName, storageKey, rawStore]);
 
   const exportExcel = useCallback((filename?: string) => {
     if (permissions.allowExport === false) return;
@@ -1253,9 +1292,17 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
       onExport();
       return;
     }
-    const safeFilename = typeof filename === 'string' && filename.trim() ? filename.trim() : undefined;
+    const baseName = (exportFileName || storageKey || 'sheetgl_export')
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '_')
+      .replace(/\.(xls|xlsx|csv)$/i, '');
+    const dateSuffix = new Date().toISOString().slice(0, 10);
+    const safeFilename =
+      typeof filename === 'string' && filename.trim()
+        ? filename.trim()
+        : `${baseName}_${dateSuffix}.xls`;
     ExportEngine.exportAsExcel(geometryRef.current.columns, rawStore, safeFilename);
-  }, [permissions.allowExport, onExportExcel, onExport, buildExportContext, rawStore]);
+  }, [permissions.allowExport, onExportExcel, onExport, buildExportContext, exportFileName, storageKey, rawStore]);
 
   // 6b. Expose Imperative GridApi
   const gridApi = useMemo<GridApi>(
@@ -1415,25 +1462,25 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
           ? colDef.actionMenuItems(rowData, rowIdx)
           : colDef.actionMenuItems
         : (colDef.options || []).map((opt) => ({
-            id: opt.value,
-            label: opt.label,
-            icon: opt.icon,
-          }));
+          id: opt.value,
+          label: opt.label,
+          icon: opt.icon,
+        }));
 
       const resolvedItems = baseItems.map((item) =>
         item.divider
           ? item
           : {
-              ...item,
-              onClick: (r: any, idx: number) => {
-                item.onClick?.(r, idx);
-                colDef.onDropdownItemClick?.(item, r, idx);
-                if (item.toast) {
-                  const msg = typeof item.toast === 'function' ? item.toast(r, idx) : item.toast;
-                  if (msg) showToast(msg, item.toastType || 'info');
-                }
-              },
-            }
+            ...item,
+            onClick: (r: any, idx: number) => {
+              item.onClick?.(r, idx);
+              colDef.onDropdownItemClick?.(item, r, idx);
+              if (item.toast) {
+                const msg = typeof item.toast === 'function' ? item.toast(r, idx) : item.toast;
+                if (msg) showToast(msg, item.toastType || 'info');
+              }
+            },
+          }
       );
 
       if (!resolvedItems || resolvedItems.length === 0) return false;
@@ -1486,11 +1533,11 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
           showToast(
             currentLocale.code.startsWith('tr')
               ? (blockedByUpdatePerm
-                  ? 'Mevcut kayıtları güncelleme (Modify) yetkiniz yok.'
-                  : 'Tablo şu anda Salt Okunur (Read-Only) modunda.')
+                ? 'Mevcut kayıtları güncelleme (Modify) yetkiniz yok.'
+                : 'Tablo şu anda Salt Okunur (Read-Only) modunda.')
               : (blockedByUpdatePerm
-                  ? 'You do not have permission to update (Modify) existing rows.'
-                  : 'Grid is currently in Read-Only permission mode.'),
+                ? 'You do not have permission to update (Modify) existing rows.'
+                : 'Grid is currently in Read-Only permission mode.'),
             'warning'
           );
         }
@@ -4478,6 +4525,15 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((
             }}
           />
         </div>
+
+        {/* Built-in Theme-Aware Preloader Overlay (Replaces Empty State While Loading) */}
+        <GridPreloaderOverlay
+          visible={isGridLoading}
+          theme={resolvedTheme}
+          locale={currentLocale}
+          loadingText={loadingText}
+          topOffset={headerHeight}
+        />
 
         {/* Right-Side Scroll Indicator Pill & Quick Jump Buttons */}
         {scrollIndicator.visible && effectiveStore.getRowCount() > 30 && (

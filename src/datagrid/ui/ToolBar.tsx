@@ -948,6 +948,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                   {settingsTab === 'columns' ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {availableColumns.map((col) => {
+                        const isVisible = col.visible !== false;
                         const isRO = Boolean(col.readonly || col.permission === 'readonly');
                         const isPinned = Boolean(col.pinned);
                         const sumType = summaryTypes[col.id] || 'none';
@@ -980,6 +981,40 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                             </div>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                              {/* Toggle Column Visibility (Göster / Gizle) */}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onUpdateColumn?.(col.id, {
+                                    visible: !isVisible,
+                                  })
+                                }
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 3,
+                                  padding: '2px 7px',
+                                  fontSize: 10,
+                                  borderRadius: 4,
+                                  border: `1px solid ${theme.dom.popoverBorder}`,
+                                  backgroundColor: isVisible
+                                    ? theme.dom.accentColor
+                                    : 'transparent',
+                                  color: isVisible ? '#FFFFFF' : theme.dom.popoverText,
+                                  cursor: 'pointer',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                <MaterialIcon
+                                  name={isVisible ? 'visibility' : 'visibility_off'}
+                                  size={11}
+                                  color={isVisible ? '#FFFFFF' : theme.dom.popoverText}
+                                />
+                                <span>{isTR ? (isVisible ? 'Göster' : 'Gizle') : isVisible ? 'Show' : 'Hide'}</span>
+                              </button>
+
+                              {canEdit && (
+                                <>
                               {/* Toggle ReadOnly vs Write */}
                               <button
                                 type="button"
@@ -1086,6 +1121,8 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                                 <option value="max">MAX</option>
                                 <option value="count">COUNT</option>
                               </select>
+                                </>
+                              )}
                             </div>
                           </div>
                         );

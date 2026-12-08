@@ -30,6 +30,7 @@ export interface RenderParams {
   activeFilterColumnIds?: Set<string>;
   fillDragRange?: { minRow: number; maxRow: number; minCol: number; maxCol: number } | null;
   loadingRowKeys?: Set<any>;
+  isLoading?: boolean;
   permissions?: GridPermissions;
   selectionMode?: RowSelectionMode;
   selectedRowKeys?: Set<any>;
@@ -75,6 +76,7 @@ export class CanvasRenderer {
       activeFilterColumnIds,
       fillDragRange,
       loadingRowKeys,
+      isLoading = false,
       permissions,
       selectionMode = 'none',
       selectedRowKeys,
@@ -691,41 +693,43 @@ export class CanvasRenderer {
           ctx.stroke();
         }
 
-        // Draw Empty State Card in center of viewport
-        const cardW = Math.min(440, width - 40);
-        const cardH = 110;
-        const cardX = Math.max(20, (width - cardW) / 2);
-        const cardY = Math.max(headerH + 20, headerH + (height - headerH - cardH) / 2);
+        if (!isLoading) {
+          // Draw Empty State Card in center of viewport
+          const cardW = Math.min(440, width - 40);
+          const cardH = 110;
+          const cardX = Math.max(20, (width - cardW) / 2);
+          const cardY = Math.max(headerH + 20, headerH + (height - headerH - cardH) / 2);
 
-        ctx.save();
-        ctx.fillStyle = theme.isDark ? 'rgba(17, 24, 39, 0.92)' : 'rgba(255, 255, 255, 0.95)';
-        ctx.strokeStyle = theme.canvas.headerBorder;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(cardX, cardY, cardW, cardH, 12);
-        ctx.fill();
-        ctx.stroke();
+          ctx.save();
+          ctx.fillStyle = theme.isDark ? 'rgba(17, 24, 39, 0.92)' : 'rgba(255, 255, 255, 0.95)';
+          ctx.strokeStyle = theme.canvas.headerBorder;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(cardX, cardY, cardW, cardH, 12);
+          ctx.fill();
+          ctx.stroke();
 
-        ctx.fillStyle = theme.dom.accentColor;
-        ctx.font = `700 14px ${theme.fontFamily}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(
-          isTR ? 'Tabloda Görüntülenecek Veri Bulunmuyor (0 Satır)' : 'No Records to Display (0 Rows)',
-          cardX + cardW / 2,
-          cardY + 38
-        );
+          ctx.fillStyle = theme.dom.accentColor;
+          ctx.font = `700 14px ${theme.fontFamily}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            isTR ? 'Tabloda Görüntülenecek Veri Bulunmuyor (0 Satır)' : 'No Records to Display (0 Rows)',
+            cardX + cardW / 2,
+            cardY + 38
+          );
 
-        ctx.fillStyle = theme.canvas.rowNumberText;
-        ctx.font = `500 12px ${theme.fontFamily}`;
-        ctx.fillText(
-          isTR
-            ? "Yeni kayıt oluşturmak için üstteki '+ Satır Ekle' butonunu veya Sihirbazı kullanın."
-            : "Click '+ Add Row' in the toolbar or use the Studio Wizard to populate records.",
-          cardX + cardW / 2,
-          cardY + 68
-        );
-        ctx.restore();
+          ctx.fillStyle = theme.canvas.rowNumberText;
+          ctx.font = `500 12px ${theme.fontFamily}`;
+          ctx.fillText(
+            isTR
+              ? "Yeni kayıt oluşturmak için üstteki '+ Satır Ekle' butonunu veya Sihirbazı kullanın."
+              : "Click '+ Add Row' in the toolbar or use the Studio Wizard to populate records.",
+            cardX + cardW / 2,
+            cardY + 68
+          );
+          ctx.restore();
+        }
       }
 
       // ========================================================================
