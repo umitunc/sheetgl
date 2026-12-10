@@ -49,6 +49,7 @@ export type {
   SelectionStatMetric,
   GridSummaryItemConfig,
   GridSummaryConfig,
+  GridInfiniteScrollConfig,
   SelectOption,
   ValidationRule,
   ValidationCallbackParams,

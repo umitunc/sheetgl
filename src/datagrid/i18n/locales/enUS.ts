@@ -21,6 +21,7 @@ export const enUS: IGridLocale = {
   apply: 'Apply',
   cancel: 'Cancel',
   loading: 'Loading...',
+  loadingMoreRows: 'Loading more rows...',
   noMatches: 'No matching records',
 
   emptyText: '(Blank)',

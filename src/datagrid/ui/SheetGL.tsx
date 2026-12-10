@@ -10,6 +10,7 @@ import {
   GridPermissions,
   GridToolbarConfig,
   GridSummaryConfig,
+  GridInfiniteScrollConfig,
   RowSelectionMode,
   EditingStartEvent,
   CellValueChangingEvent,
@@ -205,6 +206,16 @@ export interface SheetGLProps {
   loading?: boolean;
   /** Optional custom message displayed inside the built-in loading preloader */
   loadingText?: string;
+  /** Infinite scroll configuration for loading additional rows/pages on scroll bottom */
+  infiniteScroll?: boolean | GridInfiniteScrollConfig;
+  /** Shorthand callback fired when scrolling near the bottom of the grid */
+  onEndReached?: () => void | Promise<void>;
+  /** Distance in pixels from the bottom edge to trigger onEndReached (default: 120) */
+  onEndReachedThreshold?: number;
+  /** Whether additional rows/pages can be loaded via infinite scroll */
+  hasMore?: boolean;
+  /** Whether additional rows/pages are currently loading via infinite scroll */
+  loadingMore?: boolean;
   style?: React.CSSProperties;
   className?: string;
 }
@@ -321,6 +332,11 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     onGroupExpansionChanged,
     loading = false,
     loadingText,
+    infiniteScroll,
+    onEndReached,
+    onEndReachedThreshold,
+    hasMore,
+    loadingMore,
     style,
     className,
   },
@@ -769,7 +785,66 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   const [fillDragState, setFillDragState] = useState<FillDragState | null>(null);
   const showToast = actions.showToast;
 
-  // 4b. Geometry & Layout Hook
+  // 4b. Geometry & Layout Hook + Infinite Scroll Trigger
+  const infiniteCfg = useMemo(() => {
+    const obj = typeof infiniteScroll === 'object' && infiniteScroll !== null ? infiniteScroll : undefined;
+    const onLoadMore = obj?.onLoadMore ?? onEndReached;
+    const enabled =
+      infiniteScroll === false
+        ? false
+        : obj?.enabled !== undefined
+          ? obj.enabled
+          : Boolean(onLoadMore);
+    const threshold = Math.max(0, obj?.threshold ?? onEndReachedThreshold ?? 120);
+    const effectiveHasMore = obj?.hasMore ?? hasMore ?? Boolean(onLoadMore);
+    const effectiveLoading = obj?.loading ?? loadingMore ?? false;
+    return {
+      enabled,
+      threshold,
+      hasMore: effectiveHasMore,
+      loading: effectiveLoading,
+      loadingText: obj?.loadingText,
+      onLoadMore,
+    };
+  }, [infiniteScroll, onEndReached, onEndReachedThreshold, hasMore, loadingMore]);
+
+  const infiniteInFlightRef = useRef(false);
+  const infiniteLastTriggerRef = useRef(0);
+  const [infiniteInternalLoading, setInfiniteInternalLoading] = useState(false);
+
+  const triggerInfiniteLoadMore = useCallback(() => {
+    if (
+      !infiniteCfg.enabled ||
+      !infiniteCfg.hasMore ||
+      infiniteCfg.loading ||
+      infiniteInFlightRef.current ||
+      !infiniteCfg.onLoadMore
+    ) {
+      return;
+    }
+    const now = Date.now();
+    if (now - infiniteLastTriggerRef.current < 200) return;
+    infiniteLastTriggerRef.current = now;
+    infiniteInFlightRef.current = true;
+    try {
+      const result = infiniteCfg.onLoadMore();
+      if (result && typeof (result as Promise<void>).then === 'function') {
+        setInfiniteInternalLoading(true);
+        (result as Promise<void>).finally(() => {
+          infiniteInFlightRef.current = false;
+          setInfiniteInternalLoading(false);
+        });
+      } else {
+        infiniteInFlightRef.current = false;
+      }
+    } catch {
+      infiniteInFlightRef.current = false;
+      setInfiniteInternalLoading(false);
+    }
+  }, [infiniteCfg]);
+
+  const isInfiniteLoading = infiniteCfg.loading || infiniteInternalLoading;
+
   const scrollSaveTimerRef = useRef<number | null>(null);
   const {
     containerRef,
@@ -821,6 +896,14 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     onColumnOrderChange,
     onScrollChange: (pos) => {
       onScrollChange?.(pos);
+      const sc = scrollContainerRef.current;
+      if (sc && infiniteCfg.enabled && infiniteCfg.hasMore && !infiniteCfg.loading) {
+        const maxScrollTop = sc.scrollHeight - sc.clientHeight;
+        const remaining = maxScrollTop - sc.scrollTop;
+        if (maxScrollTop > 0 && sc.scrollTop > 0 && remaining <= infiniteCfg.threshold) {
+          triggerInfiniteLoadMore();
+        }
+      }
       if (storageKey) {
         if (scrollSaveTimerRef.current) {
           window.clearTimeout(scrollSaveTimerRef.current);
@@ -4051,6 +4134,9 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         break;
       case 'ArrowDown':
         e.preventDefault();
+        if (row >= effectiveStore.getRowCount() - 1 && infiniteCfg.enabled && infiniteCfg.hasMore) {
+          triggerInfiniteLoadMore();
+        }
         moveSelection(1, 0, e.shiftKey);
         break;
       case 'ArrowLeft':
@@ -4410,6 +4496,17 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
+          onWheel={(e) => {
+            if (e.deltaY <= 0) return;
+            if (!infiniteCfg.enabled || !infiniteCfg.hasMore || infiniteCfg.loading) return;
+            const sc = scrollContainerRef.current;
+            if (!sc) return;
+            const maxScrollTop = sc.scrollHeight - sc.clientHeight;
+            const atOrNearBottom = maxScrollTop <= 2 || sc.scrollTop >= maxScrollTop - infiniteCfg.threshold;
+            if (atOrNearBottom) {
+              triggerInfiniteLoadMore();
+            }
+          }}
           style={{
             position: 'absolute',
             inset: 0,
@@ -4426,6 +4523,45 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             }}
           />
         </div>
+
+        {/* Infinite Scroll Bottom Loading Indicator */}
+        {isInfiniteLoading && (
+          <div
+            data-testid="sheetgl-infinite-loading"
+            role="status"
+            aria-live="polite"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              bottom: 12,
+              transform: 'translateX(-50%)',
+              zIndex: 85,
+              padding: '5px 12px',
+              borderRadius: 999,
+              backgroundColor: resolvedTheme.dom.popoverBg,
+              color: resolvedTheme.dom.popoverText,
+              border: `1px solid ${resolvedTheme.dom.popoverBorder}`,
+              boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
+              fontSize: 12,
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              pointerEvents: 'none',
+            }}
+          >
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                backgroundColor: resolvedTheme.dom.accentColor || '#2563eb',
+                display: 'inline-block',
+              }}
+            />
+            <span>{infiniteCfg.loadingText || currentLocale.loadingMoreRows || currentLocale.loading}</span>
+          </div>
+        )}
 
         {/* Built-in Theme-Aware Preloader Overlay (Replaces Empty State While Loading) */}
         <GridPreloaderOverlay

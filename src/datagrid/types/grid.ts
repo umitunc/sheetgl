@@ -642,6 +642,21 @@ export interface GridSummaryConfig {
 }
 
 
+export interface GridInfiniteScrollConfig {
+  /** Enable infinite scroll bottom-threshold detection (default: true when onLoadMore is provided) */
+  enabled?: boolean;
+  /** Distance in pixels from the bottom edge to trigger onLoadMore (default: 120) */
+  threshold?: number;
+  /** Whether more rows/pages are available to load */
+  hasMore?: boolean;
+  /** Whether the next batch/page is currently being loaded */
+  loading?: boolean;
+  /** Optional custom text shown in the bottom loading indicator pill */
+  loadingText?: string;
+  /** Callback invoked when user scrolls near the bottom (or wheels/arrows down at bottom) while hasMore is true */
+  onLoadMore?: () => void | Promise<void>;
+}
+
 export interface ColumnDragState {
   draggingColId: string | null;
   dropTargetColId: string | null;

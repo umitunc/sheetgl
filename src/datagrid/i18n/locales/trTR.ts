@@ -21,6 +21,7 @@ export const trTR: IGridLocale = {
   apply: 'Uygula',
   cancel: 'İptal',
   loading: 'Yükleniyor...',
+  loadingMoreRows: 'Daha fazla satır yükleniyor...',
   noMatches: 'Kayıt bulunamadı',
 
   emptyText: '(Boş)',

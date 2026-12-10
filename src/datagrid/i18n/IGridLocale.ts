@@ -22,6 +22,7 @@ export interface IGridLocale {
   apply: string;
   cancel?: string;
   loading: string;
+  loadingMoreRows?: string;
   noMatches: string;
 
   // Common Values
