@@ -642,6 +642,40 @@ export interface GridSummaryConfig {
 }
 
 
+export type GridPaginationMode = 'pagination' | 'infinite' | 'hybrid';
+
+export interface GridPaginationConfig {
+  /** Enable built-in pagination / hybrid navigation bar (default: true when pagination prop is truthy) */
+  enabled?: boolean;
+  /**
+   * Navigation mode (default: 'hybrid'):
+   * - 'hybrid': Classic page buttons + page-size selector AND automatic infinite scroll loading next pages on scroll/wheel bottom.
+   * - 'pagination': Classic page-by-page slicing only.
+   * - 'infinite': Progressive infinite scroll only (loads chunks as you scroll down, compact range/size footer).
+   */
+  mode?: GridPaginationMode;
+  /** Initial / controlled rows per page (default: 25; 0 means show all rows) */
+  pageSize?: number;
+  /** Available page size selector options (default: [10, 25, 50, 100]) */
+  pageSizeOptions?: number[];
+  /** Show page-size selector dropdown in footer (default: true) */
+  showPageSizeSelector?: boolean;
+  /** Show record range info (default: true) */
+  showInfo?: boolean;
+  /** Hide the pagination footer bar when total rows <= pageSize (default: false) */
+  hideOnSinglePage?: boolean;
+  /** Distance in pixels from bottom edge to auto-load next page in hybrid/infinite mode (default: 120) */
+  infiniteThreshold?: number;
+  /** Controlled current page (1-based) */
+  page?: number;
+  /** Controlled total item count (for server-side pagination) */
+  totalCount?: number;
+  /** Callback when active/frontier page changes */
+  onPageChange?: (page: number, pageSize: number) => void;
+  /** Callback when page size changes */
+  onPageSizeChange?: (pageSize: number) => void;
+}
+
 export interface GridInfiniteScrollConfig {
   /** Enable infinite scroll bottom-threshold detection (default: true when onLoadMore is provided) */
   enabled?: boolean;

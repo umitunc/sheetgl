@@ -29,4 +29,14 @@ export const trTR: IGridLocale = {
   falseText: 'YANLIŞ',
   ratingOutOf: (val: number) => `${val} / 5 Yıldız`,
   groupRecordCount: (count: number) => `${count.toLocaleString('tr-TR')} kayıt`,
+
+  paginationPage: 'Sayfa',
+  paginationPerPage: '/ Sayfa',
+  paginationAll: 'Tümü',
+  paginationFirstPage: 'İlk Sayfa',
+  paginationPrevPage: 'Önceki Sayfa',
+  paginationNextPage: 'Sonraki Sayfa',
+  paginationLastPage: 'Son Sayfa',
+  paginationRange: (start: number, end: number, total: number) =>
+    `Toplam ${total.toLocaleString('tr-TR')} kayıttan ${start.toLocaleString('tr-TR')}–${end.toLocaleString('tr-TR')} arası`,
 };

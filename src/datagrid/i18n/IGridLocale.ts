@@ -31,4 +31,14 @@ export interface IGridLocale {
   falseText: string;
   ratingOutOf: (val: number) => string;
   groupRecordCount: (count: number) => string;
+
+  // Pagination & Hybrid Scroll Footer
+  paginationPage?: string;
+  paginationPerPage?: string;
+  paginationAll?: string;
+  paginationFirstPage?: string;
+  paginationPrevPage?: string;
+  paginationNextPage?: string;
+  paginationLastPage?: string;
+  paginationRange?: (start: number, end: number, total: number) => string;
 }

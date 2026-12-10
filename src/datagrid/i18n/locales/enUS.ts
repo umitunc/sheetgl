@@ -29,4 +29,14 @@ export const enUS: IGridLocale = {
   falseText: 'FALSE',
   ratingOutOf: (val: number) => `${val} / 5 Stars`,
   groupRecordCount: (count: number) => `${count.toLocaleString('en-US')} records`,
+
+  paginationPage: 'Page',
+  paginationPerPage: '/ page',
+  paginationAll: 'All',
+  paginationFirstPage: 'First Page',
+  paginationPrevPage: 'Previous Page',
+  paginationNextPage: 'Next Page',
+  paginationLastPage: 'Last Page',
+  paginationRange: (start: number, end: number, total: number) =>
+    `${start.toLocaleString('en-US')}–${end.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`,
 };

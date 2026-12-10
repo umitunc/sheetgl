@@ -10,6 +10,8 @@ import {
   GridPermissions,
   GridToolbarConfig,
   GridSummaryConfig,
+  GridPaginationMode,
+  GridPaginationConfig,
   GridInfiniteScrollConfig,
   RowSelectionMode,
   EditingStartEvent,
@@ -48,6 +50,7 @@ import { RowDetailDrawer, MasterDetailConfig } from '../overlays/RowDetailDrawer
 import { ToolBar } from './ToolBar';
 import { FormulaBar } from './FormulaBar';
 import { SummaryFooter, SelectionSummaryStats } from './SummaryFooter';
+import { PaginationFooter } from './PaginationFooter';
 import { GridPreloaderOverlay } from './GridPreloaderOverlay';
 import { MaterialIcon } from './MaterialIcon';
 import { LocalDataStore } from '../data/LocalDataStore';
@@ -206,6 +209,8 @@ export interface SheetGLProps {
   loading?: boolean;
   /** Optional custom message displayed inside the built-in loading preloader */
   loadingText?: string;
+  /** Built-in pagination & hybrid infinite-scroll footer configuration */
+  pagination?: boolean | GridPaginationConfig;
   /** Infinite scroll configuration for loading additional rows/pages on scroll bottom */
   infiniteScroll?: boolean | GridInfiniteScrollConfig;
   /** Shorthand callback fired when scrolling near the bottom of the grid */
@@ -332,6 +337,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     onGroupExpansionChanged,
     loading = false,
     loadingText,
+    pagination,
     infiniteScroll,
     onEndReached,
     onEndReachedThreshold,
@@ -531,7 +537,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     return { rows, rawIndexMap };
   }, [rawStore, storeVersion, groupVersion, internalGroupBy, internalExpandedGroupKeys, defaultGroupsExpanded]);
 
-  const store = useMemo<IDataStore>(() => {
+  const baseStore = useMemo<IDataStore>(() => {
     if (!groupedProjection) return rawStore;
 
     const { rows: groupedVirtualRows, rawIndexMap } = groupedProjection;
@@ -599,6 +605,136 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       },
     });
   }, [rawStore, groupedProjection, toggleGroupKey, handleExpandAllGroups, handleCollapseAllGroups]);
+
+  // 2c-bis. Built-in Hybrid Pagination & Infinite Scroll View Proxy
+  const paginationCfg = useMemo(() => {
+    if (!pagination) {
+      return {
+        enabled: false,
+        mode: 'hybrid' as GridPaginationMode,
+        pageSize: 25,
+        pageSizeOptions: [10, 25, 50, 100],
+        showPageSizeSelector: true,
+        showInfo: true,
+        hideOnSinglePage: false,
+        infiniteThreshold: 120,
+        controlledPage: undefined as number | undefined,
+        controlledTotalCount: undefined as number | undefined,
+        onPageChange: undefined as ((page: number, pageSize: number) => void) | undefined,
+        onPageSizeChange: undefined as ((pageSize: number) => void) | undefined,
+      };
+    }
+    const obj = typeof pagination === 'object' ? pagination : {};
+    return {
+      enabled: obj.enabled !== false,
+      mode: (obj.mode ?? 'hybrid') as GridPaginationMode,
+      pageSize: obj.pageSize ?? 25,
+      pageSizeOptions: obj.pageSizeOptions ?? [10, 25, 50, 100],
+      showPageSizeSelector: obj.showPageSizeSelector !== false,
+      showInfo: obj.showInfo !== false,
+      hideOnSinglePage: Boolean(obj.hideOnSinglePage),
+      infiniteThreshold: Math.max(0, obj.infiniteThreshold ?? 120),
+      controlledPage: obj.page,
+      controlledTotalCount: obj.totalCount,
+      onPageChange: obj.onPageChange,
+      onPageSizeChange: obj.onPageSizeChange,
+    };
+  }, [pagination]);
+
+  const [internalPage, setInternalPage] = useState<number>(1);
+  const [extraLoadedPages, setExtraLoadedPages] = useState<number>(0);
+  const [activePageSize, setActivePageSize] = useState<number>(paginationCfg.pageSize);
+
+  useEffect(() => {
+    setActivePageSize(paginationCfg.pageSize);
+  }, [paginationCfg.pageSize]);
+
+  useEffect(() => {
+    setInternalPage(1);
+    setExtraLoadedPages(0);
+  }, [searchKeyword, columnFilters, sortRules]);
+
+  useEffect(() => {
+    setExtraLoadedPages(0);
+  }, [paginationCfg.controlledPage, activePageSize]);
+
+  const unpaginatedRowCount = baseStore.getRowCount();
+  const isClientPaginated =
+    paginationCfg.enabled &&
+    paginationCfg.controlledTotalCount === undefined &&
+    activePageSize > 0;
+  const totalPaginationRows = paginationCfg.controlledTotalCount ?? unpaginatedRowCount;
+  const effectivePageSize = activePageSize > 0 ? activePageSize : Math.max(1, totalPaginationRows);
+  const totalPages =
+    activePageSize > 0 ? Math.max(1, Math.ceil(totalPaginationRows / effectivePageSize)) : 1;
+  const rawStartPage = paginationCfg.controlledPage ?? internalPage;
+  const safeStartPage = Math.min(Math.max(1, rawStartPage), totalPages);
+  const safeEndPage = Math.min(totalPages, safeStartPage + extraLoadedPages);
+  const pageStartIndex = isClientPaginated ? (safeStartPage - 1) * effectivePageSize : 0;
+  const pageEndIndex = isClientPaginated
+    ? Math.min(unpaginatedRowCount, safeEndPage * effectivePageSize)
+    : unpaginatedRowCount;
+  const paginatedRowCount = isClientPaginated
+    ? Math.max(0, pageEndIndex - pageStartIndex)
+    : unpaginatedRowCount;
+  const visibleRangeStart =
+    totalPaginationRows === 0
+      ? 0
+      : isClientPaginated
+        ? pageStartIndex + 1
+        : (safeStartPage - 1) * effectivePageSize + 1;
+  const visibleRangeEnd =
+    totalPaginationRows === 0
+      ? 0
+      : isClientPaginated
+        ? pageEndIndex
+        : Math.min(totalPaginationRows, safeEndPage * effectivePageSize);
+
+  const hasMoreClientPages =
+    isClientPaginated &&
+    (paginationCfg.mode === 'hybrid' || paginationCfg.mode === 'infinite') &&
+    safeEndPage < totalPages;
+
+  const store = useMemo<IDataStore>(() => {
+    if (!isClientPaginated) return baseStore;
+    return new Proxy(baseStore, {
+      get(target, prop) {
+        if (prop === 'getRowCount') return () => paginatedRowCount;
+        if (prop === 'getViewRow') {
+          return (index: number) => {
+            if (index < 0 || index >= paginatedRowCount) return undefined;
+            return target.getViewRow(pageStartIndex + index);
+          };
+        }
+        if (prop === 'getFilteredRowCount') {
+          return () => target.getFilteredRowCount?.() ?? unpaginatedRowCount;
+        }
+        if (prop === 'getTotalDatasetRowCount') {
+          return () => target.getTotalDatasetRowCount?.() ?? unpaginatedRowCount;
+        }
+        if (prop === 'insertRow') {
+          return async (rowData: Record<string, any>, targetViewRowIndex?: number) => {
+            const mappedIdx =
+              targetViewRowIndex !== undefined && targetViewRowIndex >= 0
+                ? pageStartIndex + targetViewRowIndex
+                : targetViewRowIndex;
+            return target.insertRow?.(rowData, mappedIdx);
+          };
+        }
+        if (prop === 'duplicateRow') {
+          return async (rowKey: any, targetViewRowIndex?: number) => {
+            const mappedIdx =
+              targetViewRowIndex !== undefined && targetViewRowIndex >= 0
+                ? pageStartIndex + targetViewRowIndex
+                : targetViewRowIndex;
+            return (target as any).duplicateRow?.(rowKey, mappedIdx);
+          };
+        }
+        const val = Reflect.get(target, prop, target);
+        return typeof val === 'function' ? val.bind(target) : val;
+      },
+    });
+  }, [baseStore, isClientPaginated, paginatedRowCount, pageStartIndex, unpaginatedRowCount]);
 
   const effectiveStore = store;
 
@@ -786,17 +922,57 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   const showToast = actions.showToast;
 
   // 4b. Geometry & Layout Hook + Infinite Scroll Trigger
+  const handlePaginationPageChange = useCallback(
+    (nextPage: number) => {
+      const clamped = Math.min(Math.max(1, nextPage), totalPages);
+      setExtraLoadedPages(0);
+      if (paginationCfg.controlledPage === undefined) {
+        setInternalPage(clamped);
+      }
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = 0;
+      }
+      paginationCfg.onPageChange?.(clamped, activePageSize);
+    },
+    [totalPages, paginationCfg, activePageSize]
+  );
+
+  const handlePaginationPageSizeChange = useCallback(
+    (nextSize: number) => {
+      setActivePageSize(nextSize);
+      setExtraLoadedPages(0);
+      if (paginationCfg.controlledPage === undefined) {
+        setInternalPage(1);
+      }
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = 0;
+      }
+      paginationCfg.onPageSizeChange?.(nextSize);
+    },
+    [paginationCfg]
+  );
+
   const infiniteCfg = useMemo(() => {
     const obj = typeof infiniteScroll === 'object' && infiniteScroll !== null ? infiniteScroll : undefined;
-    const onLoadMore = obj?.onLoadMore ?? onEndReached;
+    const externalLoadMore = obj?.onLoadMore ?? onEndReached;
+    const combinedLoadMore = hasMoreClientPages
+      ? () => {
+          setExtraLoadedPages((prev) => {
+            const nextEnd = safeStartPage + prev + 1;
+            if (nextEnd > totalPages) return prev;
+            paginationCfg.onPageChange?.(nextEnd, activePageSize);
+            return prev + 1;
+          });
+        }
+      : externalLoadMore;
     const enabled =
       infiniteScroll === false
         ? false
         : obj?.enabled !== undefined
-          ? obj.enabled
-          : Boolean(onLoadMore);
-    const threshold = Math.max(0, obj?.threshold ?? onEndReachedThreshold ?? 120);
-    const effectiveHasMore = obj?.hasMore ?? hasMore ?? Boolean(onLoadMore);
+          ? obj.enabled || hasMoreClientPages
+          : Boolean(combinedLoadMore);
+    const threshold = Math.max(0, obj?.threshold ?? onEndReachedThreshold ?? paginationCfg.infiniteThreshold ?? 120);
+    const effectiveHasMore = hasMoreClientPages || (obj?.hasMore ?? hasMore ?? Boolean(externalLoadMore));
     const effectiveLoading = obj?.loading ?? loadingMore ?? false;
     return {
       enabled,
@@ -804,9 +980,20 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       hasMore: effectiveHasMore,
       loading: effectiveLoading,
       loadingText: obj?.loadingText,
-      onLoadMore,
+      onLoadMore: combinedLoadMore,
     };
-  }, [infiniteScroll, onEndReached, onEndReachedThreshold, hasMore, loadingMore]);
+  }, [
+    infiniteScroll,
+    onEndReached,
+    onEndReachedThreshold,
+    hasMore,
+    loadingMore,
+    hasMoreClientPages,
+    safeStartPage,
+    totalPages,
+    paginationCfg,
+    activePageSize,
+  ]);
 
   const infiniteInFlightRef = useRef(false);
   const infiniteLastTriggerRef = useRef(0);
@@ -5151,6 +5338,27 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         totalRowCount={store.getFilteredRowCount?.() ?? store.getRowCount()}
         unfilteredRowCount={store.getTotalDatasetRowCount?.() ?? store.getRowCount()}
       />
+
+      {/* 8. BUILT-IN HYBRID PAGINATION & INFINITE SCROLL FOOTER */}
+      {paginationCfg.enabled && (!paginationCfg.hideOnSinglePage || totalPages > 1) && (
+        <PaginationFooter
+          mode={paginationCfg.mode}
+          startPage={safeStartPage}
+          endPage={safeEndPage}
+          totalPages={totalPages}
+          pageSize={activePageSize}
+          pageSizeOptions={paginationCfg.pageSizeOptions}
+          totalRows={totalPaginationRows}
+          visibleStart={visibleRangeStart}
+          visibleEnd={visibleRangeEnd}
+          showPageSizeSelector={paginationCfg.showPageSizeSelector}
+          showInfo={paginationCfg.showInfo}
+          onPageChange={handlePaginationPageChange}
+          onPageSizeChange={handlePaginationPageSizeChange}
+          theme={resolvedTheme}
+          locale={currentLocale}
+        />
+      )}
     </div>
   );
 });

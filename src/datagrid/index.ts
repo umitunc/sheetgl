@@ -49,6 +49,8 @@ export type {
   SelectionStatMetric,
   GridSummaryItemConfig,
   GridSummaryConfig,
+  GridPaginationMode,
+  GridPaginationConfig,
   GridInfiniteScrollConfig,
   SelectOption,
   ValidationRule,
