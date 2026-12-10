@@ -509,9 +509,11 @@ export const ToolBar: React.FC<ToolBarProps> = ({
               </span>
               <input
                 type="text"
+                data-sheetgl-search="true"
                 placeholder={locale.searchPlaceholder}
                 value={searchKeyword}
                 onChange={(e) => onSearchChange(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
                 style={{
                   width: '100%',
                   padding: '5px 26px 5px 28px',

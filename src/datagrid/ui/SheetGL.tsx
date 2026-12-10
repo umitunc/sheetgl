@@ -3887,6 +3887,17 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (activeOverlay) return;
 
+    const targetEl = e.target as HTMLElement | null;
+    if (
+      targetEl &&
+      (targetEl.tagName === 'INPUT' ||
+        targetEl.tagName === 'TEXTAREA' ||
+        targetEl.tagName === 'SELECT' ||
+        targetEl.isContentEditable)
+    ) {
+      return;
+    }
+
     const { row, col } = selectionRef.current.activeCell;
     const colDef = geometryRef.current.columns[col];
     const vRow = store.getViewRow(row);
@@ -3894,13 +3905,16 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     // Excel & Web Shortcuts with Ctrl / Meta
     if (e.ctrlKey || e.metaKey) {
       const k = e.key.toLowerCase();
-      const targetEl = e.target as HTMLElement | null;
-      const isInputFocused = Boolean(
-        targetEl &&
-        (targetEl.tagName === 'INPUT' ||
-          targetEl.tagName === 'TEXTAREA' ||
-          targetEl.isContentEditable)
-      );
+      if (k === 'f' || e.code === 'KeyF') {
+        const searchEl = containerRef.current?.querySelector<HTMLInputElement>('input[data-sheetgl-search="true"]');
+        if (searchEl) {
+          e.preventDefault();
+          searchEl.focus();
+          searchEl.select();
+          return;
+        }
+      }
+      const isInputFocused = false;
       if ((k === 'c' || e.code === 'KeyC') && !isInputFocused) {
         const domSelection = typeof window !== 'undefined' ? window.getSelection()?.toString() : '';
         if (!domSelection) {
