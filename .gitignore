@@ -51,3 +51,8 @@ node_modules/.tmp
 temp-*
 *.tmp
 *.tgz
+
+# Test & Coverage Artifacts
+coverage
+playwright-report
+test-results
