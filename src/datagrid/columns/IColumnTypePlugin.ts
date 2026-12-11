@@ -19,6 +19,7 @@ export interface CellPaintContext<T = any> {
   isHovered: boolean;
   isReadonly?: boolean;
   isDirty?: boolean;
+  onRequestRender?: () => void;
 }
 
 export interface CellHitTestResult {
@@ -38,8 +39,19 @@ export interface CellEditorProps<T = any> {
   onCancel: () => void;
 }
 
+export interface IColumnTypeCapabilities {
+  /** Whether the column is interactive-only (e.g. action, dropdownbutton, sparkline, pdf) and skips fill-handle/editor */
+  isInteractiveOnly?: boolean;
+  /** Whether rows can be grouped by this column (defaults to true) */
+  groupable?: boolean;
+  /** Optional factory for default value when inserting a new row */
+  defaultNewRowValue?: () => any;
+}
+
 export interface IColumnTypePlugin<TValue = any> {
   readonly type: string;
+  /** OCP capability metadata so core engines query plugin capabilities instead of hardcoding type strings */
+  readonly capabilities?: IColumnTypeCapabilities;
 
   // 1. Canvas Çizimi
   paint(context: CellPaintContext<TValue>): void;

@@ -128,6 +128,10 @@ export class LocalDataStore implements IDataStore {
     return this.rawData.find((r) => r[this.keyField] === rowKey);
   }
 
+  public getRowByKey(rowKey: any): Record<string, any> | undefined {
+    return this.getRawRowByKey(rowKey);
+  }
+
   public async ensureRange(_startRow: number, _endRow: number): Promise<void> {
     return Promise.resolve();
   }

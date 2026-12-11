@@ -33,6 +33,7 @@ import { GroupDescriptor, SummaryType } from '../types/group';
 import { ThemeEngine, ThemeInput } from '../theme/ThemeEngine';
 import { ColumnManager } from '../core/ColumnManager';
 import { StreamingEngine } from '../core/StreamingEngine';
+import { IStorageAdapter, browserLocalStorageAdapter } from '../utils/storageAdapter';
 import { HistoryManager } from '../core/HistoryManager';
 import { ValidationEngine } from '../core/ValidationEngine';
 import { ExportEngine } from '../export/ExportEngine';
@@ -221,6 +222,8 @@ export interface SheetGLProps {
   hasMore?: boolean;
   /** Whether additional rows/pages are currently loading via infinite scroll */
   loadingMore?: boolean;
+  /** Optional storage adapter for DIP-compliant persistence (defaults to browser localStorage) */
+  storageAdapter?: IStorageAdapter;
   style?: React.CSSProperties;
   className?: string;
 }
@@ -1349,6 +1352,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         zebraStriping: zebraStriping ?? rowAlternationEnabled ?? true,
         streamingEngine: streamingEngineRef.current,
         getRowStyle: getRowStyle || onRowPrepared ? effectiveGetRowStyle : undefined,
+        onRequestRender: () => requestRenderRef.current(),
       });
 
       // Keep RAF loop alive as long as there are active fading pulses
@@ -5371,9 +5375,11 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
     initDefaultColumnPlugins();
   }, []);
 
-  if (props.dateFormat) {
-    FilterEngine.setDefaultDateFormat(props.dateFormat);
-  }
+  useEffect(() => {
+    if (props.dateFormat) {
+      FilterEngine.setDefaultDateFormat(props.dateFormat);
+    }
+  }, [props.dateFormat]);
 
   // 2. DataStore Adaptation
   const store = useMemo<IDataStore>(() => {
@@ -5413,7 +5419,8 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
     let savedFilters: Record<string, ColumnFilterState> | undefined = undefined;
     if (props.storageKey) {
       try {
-        const raw = localStorage.getItem('sheetgl_state_v1_' + props.storageKey);
+        const storage = props.storageAdapter ?? browserLocalStorageAdapter;
+        const raw = storage.getItem('sheetgl_state_v1_' + props.storageKey);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.sortRules)) savedSortRules = parsed.sortRules;
@@ -5489,7 +5496,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
       onSelectionChange={
         props.onSelectionChanged
           ? (keys) => {
-              const rows = keys.map((k) => (store as any).getRowByKey?.(k) || {}).filter(Boolean);
+              const rows = keys.map((k) => store.getRowByKey?.(k) || {}).filter(Boolean);
               props.onSelectionChanged?.(keys, rows);
             }
           : undefined

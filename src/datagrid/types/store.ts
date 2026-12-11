@@ -54,6 +54,8 @@ export interface IReadableStore {
   /** Returns total unfiltered dataset record count */
   getTotalDatasetRowCount?(): number;
   getViewRow(rowIndex: number): VirtualRow | undefined;
+  /** Looks up a data record by its primary key (LSP-compliant contract for selection/detail lookup) */
+  getRowByKey?(key: any): Record<string, any> | undefined;
   ensureRange(startRow: number, endRow: number): Promise<void>;
   on(event: 'loading' | 'loaded' | 'error', callback: (...args: any[]) => void): void;
   off(event: 'loading' | 'loaded' | 'error', callback: (...args: any[]) => void): void;
@@ -82,11 +84,15 @@ export interface IGroupableStore {
   collapseAllGroups?(): void;
 }
 
-export interface IMutableStore {
+/** ISP: Cell-level mutations */
+export interface ICellMutableStore {
   setCell(rowKey: any, columnId: string, value: any): Promise<void>;
   setCellsBatch?(updates: Array<{ rowKey: any; columnId: string; value: any }>): Promise<void>;
-  commitBatch(changes: BatchChanges): Promise<void>;
   updateRowFields?(rowKey: any, patch: Record<string, any>): Promise<void>;
+}
+
+/** ISP: Row-level CRUD operations */
+export interface IRowCrudStore {
   insertRow?(rowData: Record<string, any>, targetViewRowIndex?: number): Promise<any>;
   duplicateRow?(rowKey: any, targetViewRowIndex?: number): Promise<any>;
   deleteRow?(rowKey: any): Promise<void>;
@@ -95,6 +101,11 @@ export interface IMutableStore {
     onProgress?: (processed: number, total: number) => void
   ): Promise<number>;
   restoreRow?(rowData: Record<string, any>, rawIndex?: number): Promise<void>;
+}
+
+/** ISP: Batch staging, dirty tracking, and revert lifecycle */
+export interface IBatchStagingStore {
+  commitBatch(changes: BatchChanges): Promise<void>;
   setBatchMode?(enabled: boolean): void;
   isBatchMode?(): boolean;
   getPendingChanges?(): BatchChanges;
@@ -110,6 +121,8 @@ export interface IMutableStore {
   revertPendingUpdate?(rowKey: any, columnId?: string): void;
   revertPendingInsert?(rowKey: any): void;
 }
+
+export interface IMutableStore extends ICellMutableStore, IRowCrudStore, IBatchStagingStore {}
 
 export interface IDataStore
   extends IReadableStore,

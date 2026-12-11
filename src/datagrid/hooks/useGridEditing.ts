@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useLayoutEffect } from 'react';
 import { ActiveOverlayState, ColumnDef } from '../types/grid';
 import { CellCommitDirection } from '../editing/ICellEditor';
 
@@ -112,7 +112,9 @@ export function useGridEditing(options: UseGridEditingOptions = {}): UseGridEdit
 
   // Keep callback references stable to prevent stale closures in event listeners
   const callbacksRef = useRef({ onBeforeStartEditing, onCommit, onCancel, onRequestRender });
-  callbacksRef.current = { onBeforeStartEditing, onCommit, onCancel, onRequestRender };
+  useLayoutEffect(() => {
+    callbacksRef.current = { onBeforeStartEditing, onCommit, onCancel, onRequestRender };
+  });
 
   const startEditingCell = useCallback(
     (

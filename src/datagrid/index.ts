@@ -19,7 +19,12 @@ export { RemoteDataStore } from './data/RemoteDataStore';
 export { BlockCache } from './data/BlockCache';
 
 export { ColumnTypeRegistry } from './columns/ColumnTypeRegistry';
-export type { IColumnTypePlugin, CellPaintContext, CellEditorProps } from './columns/IColumnTypePlugin';
+export type {
+  IColumnTypePlugin,
+  IColumnTypeCapabilities,
+  CellPaintContext,
+  CellEditorProps,
+} from './columns/IColumnTypePlugin';
 export { initDefaultColumnPlugins } from './columns/initPlugins';
 
 export { ThemeEngine } from './theme/ThemeEngine';
@@ -79,6 +84,14 @@ export { BatchChangesModal } from './overlays/BatchChangesModal';
 export type { BatchChangesModalProps } from './overlays/BatchChangesModal';
 export type {
   IDataStore,
+  IReadableStore,
+  IFilterableStore,
+  ISortableStore,
+  IGroupableStore,
+  ICellMutableStore,
+  IRowCrudStore,
+  IBatchStagingStore,
+  IMutableStore,
   DataGridQuery,
   LoadResult,
   RemoteOperationsConfig,
@@ -86,6 +99,8 @@ export type {
   BatchUpdatedItem,
   BatchDeletedItem,
 } from './types/store';
+export { browserLocalStorageAdapter } from './utils/storageAdapter';
+export type { IStorageAdapter } from './utils/storageAdapter';
 export type { FilterDescriptor, SortDescriptor, DistinctItem, FilterOperation, ColumnFilterState } from './types/filter';
 export type { GroupDescriptor, VirtualRow, SummaryDescriptor, SummaryType } from './types/group';
 
@@ -97,6 +112,7 @@ export { trTR } from './i18n/locales/trTR';
 
 export { PdfColumnPlugin } from './columns/types/PdfColumn';
 export { RfiColumnPlugin } from './columns/types/RfiColumn';
+export { ImageColumnPlugin, clearImageColumnCache } from './columns/types/ImageColumn';
 export { PdfPreviewModalOverlay } from './overlays/PdfPreviewModalOverlay';
 export type { PdfPreviewModalState, PdfPreviewModalOverlayProps } from './overlays/PdfPreviewModalOverlay';
 export { normalizeMultiValue } from './columns/types/MultiSelectColumn/MultiSelectPainter';

@@ -53,6 +53,8 @@ export interface RemoteDataStoreOptions {
   update?: (key: any, values: Record<string, any>) => Promise<void>;
   /** Custom batch changes committer */
   commit?: (changes: BatchChanges) => Promise<void>;
+  /** Whether to immediately fetch block 0 in constructor (defaults to true) */
+  autoLoad?: boolean;
 }
 
 export class RemoteDataStore implements IDataStore {
@@ -111,7 +113,9 @@ export class RemoteDataStore implements IDataStore {
     this.cache = new BlockCache<any>(resolvedBlockSize, 50);
 
     // Immediately trigger initial load of block 0
-    this.fetchBlock(0).catch(() => {});
+    if (options.autoLoad !== false) {
+      this.fetchBlock(0).catch(() => {});
+    }
   }
 
   public isRemote(): boolean {
