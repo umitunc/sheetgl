@@ -37,6 +37,7 @@ export interface RenderParams {
   zebraStriping?: boolean | string | { light: string; dark: string };
   streamingEngine?: StreamingEngine | null;
   getRowStyle?: (row: Record<string, any>, rowIndex: number) => { backgroundColor?: string; textColor?: string } | undefined;
+  onRequestRender?: () => void;
 }
 
 function resolveCanvasRowKey(rowData: Record<string, any>, keyField: string, fallbackIndex: number): any {
@@ -83,6 +84,7 @@ export class CanvasRenderer {
       zebraStriping = true,
       streamingEngine,
       getRowStyle,
+      onRequestRender,
     } = params;
 
     const now = performance.now();
@@ -318,7 +320,8 @@ export class CanvasRenderer {
               colStyle,
               streamingEngine,
               now,
-              customRowStyle
+              customRowStyle,
+              onRequestRender
             );
           }
         }
@@ -391,7 +394,8 @@ export class CanvasRenderer {
             colStyle,
             streamingEngine,
             now,
-            customRowStyle
+            customRowStyle,
+            onRequestRender
           );
           curLeftX += col.width;
         }
@@ -507,7 +511,8 @@ export class CanvasRenderer {
               colStyle,
               streamingEngine,
               now,
-              customRowStyle
+              customRowStyle,
+              onRequestRender
             );
           }
         }
@@ -782,7 +787,8 @@ export class CanvasRenderer {
     colStyle?: ResolvedColumnStyle,
     streamingEngine?: StreamingEngine | null,
     now: number = 0,
-    customRowStyle?: { backgroundColor?: string; textColor?: string }
+    customRowStyle?: { backgroundColor?: string; textColor?: string },
+    onRequestRender?: () => void
   ): void {
     const cellVal = typeof rowData[col.id] === 'function' ? undefined : rowData[col.id];
     const isHovered = hoveredCell?.row === rowIndex && hoveredCell?.col === colIdx;
@@ -956,6 +962,7 @@ export class CanvasRenderer {
       isHovered,
       isReadonly,
       isDirty,
+      onRequestRender,
     });
 
     // DevExtreme dx-cell-invalid / dx-cell-modified Crisp Border + Top-Right Triangle Indicator

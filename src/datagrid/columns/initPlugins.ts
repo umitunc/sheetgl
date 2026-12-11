@@ -24,6 +24,7 @@ import { ActionColumnPlugin } from './types/ActionColumn';
 import { DropdownButtonColumnPlugin } from './types/DropdownButtonColumn';
 import { PdfColumnPlugin } from './types/PdfColumn';
 import { RfiColumnPlugin } from './types/RfiColumn';
+import { ImageColumnPlugin } from './types/ImageColumn';
 
 let initialized = false;
 
@@ -55,6 +56,7 @@ export function initDefaultColumnPlugins(): void {
   ColumnTypeRegistry.register(DropdownButtonColumnPlugin);
   ColumnTypeRegistry.register(PdfColumnPlugin);
   ColumnTypeRegistry.register(RfiColumnPlugin);
+  ColumnTypeRegistry.register(ImageColumnPlugin);
 
   initialized = true;
 }

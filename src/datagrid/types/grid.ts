@@ -23,6 +23,7 @@ export type ColumnType =
   | 'time'
   | 'email'
   | 'url'
+  | 'image'
   | 'pdf'
   | 'file'
   | 'rfi'
@@ -305,6 +306,10 @@ export interface ColumnDef {
   onCellClick?: (row: any, rowIndex: number, value: any) => void;
   /** Placeholder text shown when cell value is empty or null */
   placeholder?: string;
+  /** Thumbnail shape for 'image' columns (default: 'rounded') */
+  imageShape?: 'circle' | 'rounded' | 'square';
+  /** Image scaling mode for 'image' columns (default: 'cover') */
+  imageFit?: 'cover' | 'contain';
   /** Hide the readonly lock icon in header even if grid/column is readonly */
   hideLockIcon?: boolean;
   /**
