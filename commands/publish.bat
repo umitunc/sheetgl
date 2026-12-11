@@ -1,7 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 
-pushd "%~dp0."
+pushd "%~dp0.."
 
 echo ============================================================================
 echo   sheetgl - NPM Publish ve Canli Sunucu Deploy Araci
@@ -14,9 +14,28 @@ echo Otomatik hedef : v%AUTO_NEXT_VER% (10 patch -^> +1 minor, 10 minor -^> +1 m
 echo.
 
 if /i "%~1"=="--check" (
-    echo [OK] publish.bat sozdizimi ve surum okuma testi basarili: v%CURRENT_VER% -^> v%AUTO_NEXT_VER%
+    echo [OK] commands\publish.bat sozdizimi ve surum okuma testi basarili: v%CURRENT_VER% -^> v%AUTO_NEXT_VER%
     popd
     exit /b 0
+)
+
+set "SKIP_TESTS=0"
+if /i "%~2"=="--skip-tests" set "SKIP_TESTS=1"
+if /i "%~1"=="--skip-tests" set "SKIP_TESTS=1"
+
+REM 0. Yayin Oncesi Test Kapisi (varsayilan olarak aktif; --skip-tests ile atlanabilir)
+if "%SKIP_TESTS%"=="0" (
+    if /i not "%~1"=="deploy" (
+        echo [0/6] Yayin oncesi test kapisi calistiriliyor: commands\run-all-tests.bat --no-pause --skip-e2e ...
+        call "%~dp0run-all-tests.bat" --no-pause --skip-e2e
+        if errorlevel 1 (
+            echo [HATA] Test kapisi basarisiz oldu! Yayinlama iptal edildi.
+            popd
+            pause
+            exit /b 1
+        )
+        echo.
+    )
 )
 
 REM 1. NPM oturum kontrolu
@@ -40,6 +59,7 @@ echo.
 
 REM 2. Otomatik Surum Artisi (Varsayilan: 10'luk basamakli otomatik patch artisi)
 set "BUMP_TYPE=%~1"
+if /i "%BUMP_TYPE%"=="--skip-tests" set "BUMP_TYPE="
 if "%BUMP_TYPE%"=="" set "BUMP_TYPE=%AUTO_NEXT_VER%"
 if /i "%BUMP_TYPE%"=="auto" set "BUMP_TYPE=%AUTO_NEXT_VER%"
 if /i "%BUMP_TYPE%"=="patch" set "BUMP_TYPE=%AUTO_NEXT_VER%"
@@ -92,7 +112,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-echo [OK] sheetgl@%NEW_VER% basariyla NPM'de yayinlandi!
+echo [OK] sheetgl@%NEW_VER% basariyla NPM'de yayinlaniyor!
 echo.
 
 REM 5. Git Commit, Tag ve Push

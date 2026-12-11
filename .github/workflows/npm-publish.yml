@@ -28,6 +28,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint & Run Tests
+        run: |
+          npm run lint
+          npm test
+
       - name: Build Library (ESM + CJS + TypeScript .d.ts)
         run: npm run build:lib
 
