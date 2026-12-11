@@ -13,6 +13,7 @@ import {
 import { BLANK_FILTER_TOKEN, WITH_FILE_FILTER_TOKEN, WITHOUT_FILE_FILTER_TOKEN, FilterEngine } from '../core/FilterEngine';
 import { SortEngine } from '../core/SortEngine';
 import { MaterialIcon } from '../ui/MaterialIcon';
+import { resolveOptionDotColor } from '../utils/badgeColorUtils';
 import { useOptionalGridState } from '../state';
 import { ThemeEngine } from '../theme/ThemeEngine';
 import { LocaleEngine } from '../i18n/LocaleEngine';
@@ -2502,9 +2503,7 @@ export const HeaderFilterPopover: React.FC<HeaderFilterPopoverProps> = ({
                                   width: 8,
                                   height: 8,
                                   borderRadius: '50%',
-                                  backgroundColor: theme.isDark
-                                    ? optMatch.darkFg || '#60A5FA'
-                                    : optMatch.fg || '#2563EB',
+                                  backgroundColor: resolveOptionDotColor(optMatch, theme.isDark, '#2563EB', '#60A5FA'),
                                   flexShrink: 0,
                                 }}
                               />

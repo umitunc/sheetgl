@@ -1,4 +1,5 @@
 import { CellPaintContext } from '../../IColumnTypePlugin';
+import { resolveOptionDotColor } from '../../../utils/badgeColorUtils';
 
 export function paintDropdown({
   ctx,
@@ -26,9 +27,7 @@ export function paintDropdown({
   // Optional subtle color dot on left if option defines colors
   let textStartX = x + 8;
   if (displayLabel && opt && (opt.bg || opt.darkFg || opt.fg)) {
-    const dotColor = theme.isDark
-      ? opt.darkFg || '#38BDF8'
-      : opt.fg || '#0284C7';
+    const dotColor = resolveOptionDotColor(opt, theme.isDark, '#0284C7', '#38BDF8');
     ctx.fillStyle = dotColor;
     ctx.beginPath();
     ctx.arc(x + 12, y + height / 2, 3.5, 0, Math.PI * 2);

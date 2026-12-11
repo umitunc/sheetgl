@@ -1,74 +1,5 @@
 import { CellPaintContext } from '../../IColumnTypePlugin';
-import { SelectOption } from '../../../types/grid';
-
-/**
- * Açık renkleri Dark Mode için Apple / Google tarzı yarı saydam ve canlı renklere dönüştürür
- */
-function resolveBadgeColors(
-  opt: SelectOption,
-  isDark: boolean
-): { bg?: string; fg?: string; border?: string; isBadge: boolean } {
-  // 1. Kullanıcı özel bg / darkBg verdiyse (ör. Status rozetleri için renk tanımlıysa) rozet olarak çiz
-  if (opt.bg || opt.darkBg) {
-    if (isDark) {
-      return {
-        bg: opt.darkBg || opt.bg,
-        fg: opt.darkFg || '#F5F5F7',
-        border: opt.darkFg ? `${opt.darkFg}33` : undefined,
-        isBadge: true,
-      };
-    }
-    return {
-      bg: opt.bg,
-      fg: opt.fg || '#1D1D1F',
-      border: undefined,
-      isBadge: true,
-    };
-  }
-
-  // 2. Akıllı renk tahmini - yalnızca opt.bg bir renk anahtarı içeriyorsa
-  const bg = (opt.bg || '').toLowerCase();
-  const fg = (opt.fg || '').toLowerCase();
-  if (bg) {
-    if (bg.includes('dcfce7') || fg.includes('166534') || bg.includes('green') || bg.includes('emerald')) {
-      return {
-        bg: isDark ? 'rgba(48, 209, 88, 0.16)' : '#dcfce7',
-        fg: isDark ? '#30D158' : '#166534',
-        border: isDark ? 'rgba(48, 209, 88, 0.28)' : undefined,
-        isBadge: true,
-      };
-    }
-    if (bg.includes('fef3c7') || fg.includes('92400e') || bg.includes('yellow') || bg.includes('amber')) {
-      return {
-        bg: isDark ? 'rgba(255, 159, 10, 0.16)' : '#fef3c7',
-        fg: isDark ? '#FF9F0A' : '#92400e',
-        border: isDark ? 'rgba(255, 159, 10, 0.28)' : undefined,
-        isBadge: true,
-      };
-    }
-    if (bg.includes('e0f2fe') || fg.includes('075985') || bg.includes('blue') || bg.includes('sky')) {
-      return {
-        bg: isDark ? 'rgba(10, 132, 255, 0.16)' : '#e0f2fe',
-        fg: isDark ? '#64D2FF' : '#075985',
-        border: isDark ? 'rgba(10, 132, 255, 0.28)' : undefined,
-        isBadge: true,
-      };
-    }
-    if (bg.includes('fee2e2') || fg.includes('991b1b') || bg.includes('red') || bg.includes('rose')) {
-      return {
-        bg: isDark ? 'rgba(255, 69, 58, 0.16)' : '#fee2e2',
-        fg: isDark ? '#FF453A' : '#991b1b',
-        border: isDark ? 'rgba(255, 69, 58, 0.28)' : undefined,
-        isBadge: true,
-      };
-    }
-  }
-
-  // 3. Normal düzenlenebilir dropdown sütunu: Gri kutu YOK! Hücre normal renginde görünür.
-  return {
-    isBadge: false,
-  };
-}
+import { resolveSelectBadgeColors } from '../../../utils/badgeColorUtils';
 
 export function paintSelect({
   ctx,
@@ -101,7 +32,7 @@ export function paintSelect({
     fg: isBadgeColumn ? (theme.isDark ? '#94A3B8' : '#475569') : undefined,
   };
 
-  const badgeInfo = resolveBadgeColors(opt, theme.isDark);
+  const badgeInfo = resolveSelectBadgeColors(opt, theme.isDark);
 
   ctx.save();
 

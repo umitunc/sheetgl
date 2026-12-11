@@ -1,4 +1,5 @@
 import { CellPaintContext } from '../../IColumnTypePlugin';
+import { deriveDarkBadgeColors } from '../../../utils/badgeColorUtils';
 
 function getInitials(label: string): string {
   const parts = label.trim().split(/\s+/);
@@ -34,10 +35,14 @@ export function paintLookup({
   const avatarCX = x + 8 + avatarR;
 
   // 1. Draw Circular Avatar Badge
-  const avatarBg = theme.isDark
-    ? opt.darkBg || 'rgba(139, 92, 246, 0.25)'
-    : opt.bg || '#EDE9FE';
-  const avatarFg = theme.isDark ? opt.darkFg || '#C4B5FD' : opt.fg || '#5B21B6';
+  const darkAvatar = theme.isDark
+    ? deriveDarkBadgeColors(opt, {
+        bg: 'rgba(139, 92, 246, 0.25)',
+        fg: '#C4B5FD',
+      })
+    : null;
+  const avatarBg = darkAvatar ? darkAvatar.bg : opt.bg || '#EDE9FE';
+  const avatarFg = darkAvatar ? darkAvatar.fg : opt.fg || '#5B21B6';
 
   ctx.fillStyle = avatarBg;
   ctx.beginPath();

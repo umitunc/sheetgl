@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CellEditorProps } from '../../IColumnTypePlugin';
+import { resolveOptionDotColor } from '../../../utils/badgeColorUtils';
 
 export const SelectEditor: React.FC<CellEditorProps<string>> = ({
   value,
@@ -184,15 +185,13 @@ export const SelectEditor: React.FC<CellEditorProps<string>> = ({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {(opt.bg || opt.darkFg) && (
+                  {(opt.bg || opt.darkBg || opt.darkFg || opt.fg) && (
                     <span
                       style={{
                         width: 8,
                         height: 8,
                         borderRadius: '50%',
-                        backgroundColor: theme.isDark
-                          ? opt.darkFg || '#60A5FA'
-                          : opt.fg || opt.bg || '#3B82F6',
+                        backgroundColor: resolveOptionDotColor(opt, theme.isDark, '#3B82F6', '#60A5FA'),
                       }}
                     />
                   )}

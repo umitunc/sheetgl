@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CellEditorProps } from '../../IColumnTypePlugin';
 import { normalizeMultiValue } from './MultiSelectPainter';
+import { deriveDarkBadgeColors } from '../../../utils/badgeColorUtils';
 
 export const MultiSelectEditor: React.FC<CellEditorProps<string[] | string>> = ({
   value,
@@ -228,18 +229,24 @@ export const MultiSelectEditor: React.FC<CellEditorProps<string[] | string>> = (
                     }}
                   />
                   <span
-                    style={{
-                      padding: '2px 7px',
-                      borderRadius: 4,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      backgroundColor: theme.isDark
-                        ? opt.darkBg || 'rgba(99,102,241,0.18)'
-                        : opt.bg || '#E0E7FF',
-                      color: theme.isDark
-                        ? opt.darkFg || '#818CF8'
-                        : opt.fg || '#1E40AF',
-                    }}
+                    style={(() => {
+                      const darkColors = theme.isDark
+                        ? deriveDarkBadgeColors(opt, {
+                            bg: 'rgba(99,102,241,0.18)',
+                            fg: '#818CF8',
+                            border: 'rgba(99,102,241,0.32)',
+                          })
+                        : null;
+                      return {
+                        padding: '2px 7px',
+                        borderRadius: 4,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        backgroundColor: darkColors ? darkColors.bg : opt.bg || '#E0E7FF',
+                        color: darkColors ? darkColors.fg : opt.fg || '#1E40AF',
+                        border: darkColors?.border ? `1px solid ${darkColors.border}` : undefined,
+                      };
+                    })()}
                   >
                     {opt.label}
                   </span>

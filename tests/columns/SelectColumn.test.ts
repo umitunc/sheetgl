@@ -2,6 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { SelectColumnPlugin } from '../../src/datagrid/columns/types/SelectColumn/index';
 import { paintSelect } from '../../src/datagrid/columns/types/SelectColumn/SelectPainter';
+import { resolveSelectBadgeColors, resolveOptionDotColor } from '../../src/datagrid/utils/badgeColorUtils';
 import { SelectEditor } from '../../src/datagrid/columns/types/SelectColumn/SelectEditor';
 import { appleLight } from '../../src/datagrid/theme/presets/appleLight';
 import { appleDark } from '../../src/datagrid/theme/presets/appleDark';
@@ -329,6 +330,37 @@ describe('SelectColumnPlugin & SelectPainter', () => {
       expect(mockCtx.closePath).toHaveBeenCalled();
       expect(mockCtx.fill).toHaveBeenCalled();
       expect(mockCtx.fillStyle).toBe(appleLight.dom.accentColor);
+    });
+
+    it('should automatically adapt light-only pastel bg/fg options into readable translucent dark badges', () => {
+      const asil = resolveSelectBadgeColors({ value: 'Asil', label: 'Asil', bg: '#d1fae5', fg: '#065f46' }, true);
+      const kiz = resolveSelectBadgeColors({ value: 'Kız', label: 'Kız', bg: '#fce7f3', fg: '#9d174d' }, true);
+      const erkek = resolveSelectBadgeColors({ value: 'Erkek', label: 'Erkek', bg: '#dbeafe', fg: '#1e40af' }, true);
+      const neutral = resolveSelectBadgeColors({ value: 'Belirtilmedi', label: 'Belirtilmedi', bg: '#f1f5f9', fg: '#475569' }, true);
+
+      expect(asil.isBadge).toBe(true);
+      expect(asil.bg).toMatch(/^rgba\(/);
+      expect(asil.bg).not.toBe('#d1fae5');
+      expect(asil.fg).not.toBe('#F5F5F7');
+      expect(asil.border).toMatch(/^rgba\(/);
+
+      expect(kiz.isBadge).toBe(true);
+      expect(kiz.bg).toMatch(/^rgba\(/);
+      expect(kiz.fg).not.toBe(asil.fg);
+
+      expect(erkek.isBadge).toBe(true);
+      expect(erkek.bg).toMatch(/^rgba\(/);
+      expect(erkek.fg).not.toBe(kiz.fg);
+
+      expect(neutral.isBadge).toBe(true);
+      expect(neutral.bg).toBe('rgba(148, 163, 184, 0.18)');
+      expect(neutral.fg).toBe('#CBD5E1');
+
+      // Dot colors in dark mode should also preserve hue instead of falling back to a single color
+      expect(resolveOptionDotColor({ value: 'Asil', label: 'Asil', bg: '#d1fae5', fg: '#065f46' }, true))
+        .toBe(asil.fg);
+      expect(resolveOptionDotColor({ value: 'Kız', label: 'Kız', bg: '#fce7f3', fg: '#9d174d' }, true))
+        .toBe(kiz.fg);
     });
   });
 });

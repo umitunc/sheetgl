@@ -1,5 +1,6 @@
 import { CellPaintContext } from '../../IColumnTypePlugin';
 import { SelectOption } from '../../../types/grid';
+import { deriveDarkBadgeColors } from '../../../utils/badgeColorUtils';
 
 function resolveTagColors(opt: SelectOption, isDark: boolean): { bg: string; fg: string; border?: string } {
   if (!isDark) {
@@ -10,19 +11,11 @@ function resolveTagColors(opt: SelectOption, isDark: boolean): { bg: string; fg:
     };
   }
 
-  if (opt.darkBg && opt.darkFg) {
-    return {
-      bg: opt.darkBg,
-      fg: opt.darkFg,
-      border: `${opt.darkFg}33`,
-    };
-  }
-
-  return {
+  return deriveDarkBadgeColors(opt, {
     bg: 'rgba(99, 102, 241, 0.18)',
     fg: '#818CF8',
     border: 'rgba(99, 102, 241, 0.32)',
-  };
+  });
 }
 
 export function normalizeMultiValue(value: any): string[] {
