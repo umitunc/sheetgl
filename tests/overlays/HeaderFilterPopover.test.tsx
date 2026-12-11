@@ -46,6 +46,9 @@ describe('HeaderFilterPopover Component', () => {
       />
     );
 
+    await waitFor(() => {
+      expect(screen.getByText('Active')).toBeDefined();
+    });
     expect(screen.getByText('Status')).toBeDefined();
     expect(screen.getByText('text')).toBeDefined();
     expect(screen.getByText('Sort A → Z')).toBeDefined();
