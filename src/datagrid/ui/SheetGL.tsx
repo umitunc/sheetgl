@@ -34,6 +34,12 @@ import { ThemeEngine, ThemeInput } from '../theme/ThemeEngine';
 import { ColumnManager } from '../core/ColumnManager';
 import { StreamingEngine } from '../core/StreamingEngine';
 import { IStorageAdapter, browserLocalStorageAdapter } from '../utils/storageAdapter';
+import {
+  getElementCssScale,
+  getLogicalViewportSize,
+  getRootCssZoom,
+  toElementLocalPoint,
+} from '../utils/cssScale';
 import { HistoryManager } from '../core/HistoryManager';
 import { ValidationEngine } from '../core/ValidationEngine';
 import { ExportEngine } from '../export/ExportEngine';
@@ -389,7 +395,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     }
   }, [dateFormat]);
 
-  const requestRenderRef = useRef<() => void>(() => {});
+  const requestRenderRef = useRef<() => void>(() => { });
   const [storeVersion, setStoreVersion] = useState<number>(0);
 
   // 2b. Unified Enterprise Row Grouping Pipeline (RowGroupingEngine + ToolBar groups sync)
@@ -972,13 +978,13 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     const externalLoadMore = obj?.onLoadMore ?? onEndReached;
     const combinedLoadMore = hasMoreClientPages
       ? () => {
-          setExtraLoadedPages((prev) => {
-            const nextEnd = safeStartPage + prev + 1;
-            if (nextEnd > totalPages) return prev;
-            paginationCfg.onPageChange?.(nextEnd, activePageSize);
-            return prev + 1;
-          });
-        }
+        setExtraLoadedPages((prev) => {
+          const nextEnd = safeStartPage + prev + 1;
+          if (nextEnd > totalPages) return prev;
+          paginationCfg.onPageChange?.(nextEnd, activePageSize);
+          return prev + 1;
+        });
+      }
       : externalLoadMore;
     const enabled =
       infiniteScroll === false
@@ -1417,8 +1423,20 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     const handleWinResize = () => requestRenderRef.current();
     window.addEventListener('resize', handleWinResize);
 
+    let rootScaleObserver: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.documentElement) {
+      rootScaleObserver = new MutationObserver(() => {
+        requestRenderRef.current();
+      });
+      rootScaleObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['style', 'data-display-scale'],
+      });
+    }
+
     return () => {
       ro.disconnect();
+      rootScaleObserver?.disconnect();
       window.removeEventListener('resize', handleWinResize);
     };
   }, []);
@@ -1695,12 +1713,13 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
       const geom = geometryRef.current;
       const containerRect = containerRef.current?.getBoundingClientRect();
+      const zoom = getRootCssZoom();
       const screenRect = geom.getColumnScreenRect(colIdx, scrollPosRef.current.left);
       const cellY = geom.headerHeight + rowIdx * geom.rowHeight - scrollPosRef.current.top;
 
       setActionDropdown({
-        x: (containerRect?.left ?? 0) + screenRect.x,
-        y: (containerRect?.top ?? 0) + cellY,
+        x: (containerRect?.left ?? 0) / zoom + screenRect.x,
+        y: (containerRect?.top ?? 0) / zoom + cellY,
         width: screenRect.width,
         height: geom.rowHeight,
         align: colDef.actionMenuAlign || (colType === 'dropdownbutton' ? 'left' : 'right'),
@@ -2799,9 +2818,8 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       const sc = scrollContainerRef.current;
       if (!surface || !sc) return;
 
-      const rect = surface.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const { x, y, rect, scaleY } = toElementLocalPoint(surface, e.clientX, e.clientY);
+      const logicalHeight = surface.clientHeight || rect.height / scaleY;
 
       // Auto-scroll when dragging near viewport edges
       checkEdgeAutoScroll(x, y, rect);
@@ -2809,7 +2827,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       const rowCount = store.getRowCount();
       if (rowCount === 0) return;
 
-      const clampedY = Math.max(geometryRef.current.headerHeight + 2, Math.min(y, rect.height - 2));
+      const clampedY = Math.max(geometryRef.current.headerHeight + 2, Math.min(y, logicalHeight - 2));
       const virtualY = clampedY - geometryRef.current.headerHeight + scrollPosRef.current.top;
       const targetRow = Math.max(0, Math.min(rowCount - 1, Math.floor(virtualY / geometryRef.current.rowHeight)));
 
@@ -3006,11 +3024,9 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     const handleColDragMove = (e: MouseEvent) => {
       const surface = gridSurfaceRef.current;
       if (!surface) return;
-      const rect = surface.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const { x, y, rect, scaleX } = toElementLocalPoint(surface, e.clientX, e.clientY);
 
-      const deltaX = Math.abs(e.clientX - columnDragState.startX);
+      const deltaX = Math.abs(e.clientX - columnDragState.startX) / scaleX;
       if (!columnDragState.isDragging && deltaX < 5) {
         return;
       }
@@ -3864,9 +3880,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     const surface = gridSurfaceRef.current;
     if (!surface) return;
 
-    const rect = surface.getBoundingClientRect();
-    const x = touch.clientX - rect.left;
-    const y = touch.clientY - rect.top;
+    const { x, y } = toElementLocalPoint(surface, touch.clientX, touch.clientY);
 
     if (touchStateRef.current.longPressTimer) {
       window.clearTimeout(touchStateRef.current.longPressTimer);
@@ -3911,8 +3925,9 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   const handleSurfaceTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     if (e.touches.length !== 1) return;
     const touch = e.touches[0];
-    const dx = Math.abs(touch.clientX - touchStateRef.current.startX);
-    const dy = Math.abs(touch.clientY - touchStateRef.current.startY);
+    const { scaleX, scaleY } = getElementCssScale(gridSurfaceRef.current);
+    const dx = Math.abs(touch.clientX - touchStateRef.current.startX) / scaleX;
+    const dy = Math.abs(touch.clientY - touchStateRef.current.startY) / scaleY;
     if (dx > 8 || dy > 8) {
       touchStateRef.current.moved = true;
       if (touchStateRef.current.longPressTimer) {
@@ -3936,9 +3951,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     const surface = gridSurfaceRef.current;
     if (!surface) return;
 
-    const rect = surface.getBoundingClientRect();
-    const x = touch.clientX - rect.left;
-    const y = touch.clientY - rect.top;
+    const { x, y } = toElementLocalPoint(surface, touch.clientX, touch.clientY);
 
     const geom = geometryRef.current;
     const sl = scrollPosRef.current.left;
@@ -5056,21 +5069,25 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         {/* 5. EXCEL HEADER FILTER POPOVER */}
         {headerFilterState && (() => {
           const surfaceRect = gridSurfaceRef.current?.getBoundingClientRect();
+          const { width: logicalVw, height: logicalVh, zoom } = getLogicalViewportSize(
+            gridSurfaceRef.current?.clientWidth || 1000,
+            gridSurfaceRef.current?.clientHeight || 800
+          );
           const popoverAnchor = surfaceRect
             ? {
-                x: surfaceRect.left + headerFilterState.rect.x,
-                y: surfaceRect.top + headerFilterState.rect.y,
-                width: headerFilterState.rect.width,
-                height: headerFilterState.rect.height,
-              }
+              x: surfaceRect.left / zoom + headerFilterState.rect.x,
+              y: surfaceRect.top / zoom + headerFilterState.rect.y,
+              width: headerFilterState.rect.width,
+              height: headerFilterState.rect.height,
+            }
             : headerFilterState.rect;
 
           return (
             <HeaderFilterPopover
               column={headerFilterState.column}
               anchorRect={popoverAnchor}
-              viewportWidth={typeof window !== 'undefined' ? window.innerWidth : (gridSurfaceRef.current?.clientWidth || 1000)}
-              viewportHeight={typeof window !== 'undefined' ? window.innerHeight : (gridSurfaceRef.current?.clientHeight || 800)}
+              viewportWidth={logicalVw}
+              viewportHeight={logicalVh}
               store={rawStore}
               baseFilter={activeBaseFilter}
               onApply={(filterState) => {
@@ -5156,19 +5173,23 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         {/* 6. EXCEL RIGHT-CLICK CONTEXT MENU */}
         {contextMenu && (() => {
           const surfaceRect = gridSurfaceRef.current?.getBoundingClientRect();
+          const { width: logicalVw, height: logicalVh, zoom } = getLogicalViewportSize(
+            gridSurfaceRef.current?.clientWidth || 1000,
+            gridSurfaceRef.current?.clientHeight || 800
+          );
           const clientMenu: ContextMenuState = surfaceRect
             ? {
-                ...contextMenu,
-                x: surfaceRect.left + contextMenu.x,
-                y: surfaceRect.top + contextMenu.y,
-              }
+              ...contextMenu,
+              x: surfaceRect.left / zoom + contextMenu.x,
+              y: surfaceRect.top / zoom + contextMenu.y,
+            }
             : contextMenu;
 
           return (
             <ContextMenuOverlay
               menu={clientMenu}
-              viewportWidth={typeof window !== 'undefined' ? window.innerWidth : (gridSurfaceRef.current?.clientWidth || 1000)}
-              viewportHeight={typeof window !== 'undefined' ? window.innerHeight : (gridSurfaceRef.current?.clientHeight || 800)}
+              viewportWidth={logicalVw}
+              viewportHeight={logicalVh}
               isCellEditable={
                 contextMenu.rowData && contextMenu.column
                   ? canEditCell(contextMenu.rowData, contextMenu.column, contextMenu.row, true)
@@ -5538,7 +5559,7 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
             savedFilters = parsed.columnFilters;
           }
         }
-      } catch {}
+      } catch { }
     }
 
     const themeInput = props.theme || 'apple-dark';
@@ -5558,21 +5579,21 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
         typeof props.toolbar === 'object'
           ? { visible: true, buttonDisplayMode: 'icon-text', ...props.toolbar }
           : props.toolbar === false
-          ? { visible: false, buttonDisplayMode: 'icon-text' }
-          : undefined,
+            ? { visible: false, buttonDisplayMode: 'icon-text' }
+            : undefined,
       summaryConfig:
         typeof props.summaryRow === 'object'
           ? {
-              visible: true,
-              showTotalCount: true,
-              showSelectionStats: true,
-              showColumnSummaries: true,
-              allowConfiguration: true,
-              ...props.summaryRow,
-            }
+            visible: true,
+            showTotalCount: true,
+            showSelectionStats: true,
+            showColumnSummaries: true,
+            allowConfiguration: true,
+            ...props.summaryRow,
+          }
           : props.summaryRow === false
-          ? { visible: false }
-          : undefined,
+            ? { visible: false }
+            : undefined,
       rowSelectionMode: props.selectionMode,
       selectedRowKeys: props.selectedRowKeys ? new Set(props.selectedRowKeys) : undefined,
     };
@@ -5606,9 +5627,9 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
       onSelectionChange={
         props.onSelectionChanged
           ? (keys) => {
-              const rows = keys.map((k) => store.getRowByKey?.(k) || {}).filter(Boolean);
-              props.onSelectionChanged?.(keys, rows);
-            }
+            const rows = keys.map((k) => store.getRowByKey?.(k) || {}).filter(Boolean);
+            props.onSelectionChanged?.(keys, rows);
+          }
           : undefined
       }
     >

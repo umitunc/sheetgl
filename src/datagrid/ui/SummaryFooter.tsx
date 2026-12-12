@@ -7,6 +7,7 @@ import { IGridLocale } from '../i18n/IGridLocale';
 import { LocaleEngine } from '../i18n/LocaleEngine';
 import { MaterialIcon } from './MaterialIcon';
 import { GeometryEngine } from '../core/GeometryEngine';
+import { getLogicalViewportSize } from '../utils/cssScale';
 
 import { useOptionalGridState, useOptionalGridActions } from '../state';
 
@@ -107,11 +108,15 @@ const SummaryCell: React.FC<SummaryCellProps> = ({
     e.stopPropagation();
     if (!isOpen && cellRef.current) {
       const rect = cellRef.current.getBoundingClientRect();
+      const { width: logicalVw, zoom } = getLogicalViewportSize();
       const popWidth = 165;
       const popHeight = 220;
-      let top = rect.top - popHeight - 4;
-      if (top < 10) top = rect.bottom + 4;
-      let left = Math.min(rect.left, window.innerWidth - popWidth - 10);
+      const logicalTop = rect.top / zoom;
+      const logicalBottom = rect.bottom / zoom;
+      const logicalLeft = rect.left / zoom;
+      let top = logicalTop - popHeight - 4;
+      if (top < 10) top = logicalBottom + 4;
+      let left = Math.min(logicalLeft, logicalVw - popWidth - 10);
       if (left < 10) left = 10;
       setPopoverPos({ top, left });
       setIsOpen(true);

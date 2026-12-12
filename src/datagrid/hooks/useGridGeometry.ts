@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { ColumnDef, ColumnGroupDef, RowSelectionMode } from '../types/grid';
 import { GeometryEngine } from '../core/GeometryEngine';
 import { ColumnManager } from '../core/ColumnManager';
+import { getElementCssScale, toElementLocalPoint } from '../utils/cssScale';
 
 export interface UseGridGeometryOptions {
   userColumns: ColumnDef[];
@@ -396,8 +397,9 @@ export function useGridGeometry({
 
     latestResizedWidthRef.current = { colId: resizingCol.colId, width: resizingCol.initialWidth };
     const handleMouseMove = (e: MouseEvent) => {
-      const deltaX = e.clientX - resizingCol.startX;
-      const newWidth = Math.max(48, resizingCol.initialWidth + deltaX);
+      const { scaleX } = getElementCssScale(gridSurfaceRef.current);
+      const deltaX = (e.clientX - resizingCol.startX) / scaleX;
+      const newWidth = Math.max(48, Math.round(resizingCol.initialWidth + deltaX));
       latestResizedWidthRef.current = { colId: resizingCol.colId, width: newWidth };
       setColumns((prev) =>
         prev.map((c) => (c.id === resizingCol.colId ? { ...c, width: newWidth } : c))
@@ -428,7 +430,8 @@ export function useGridGeometry({
 
     latestResizedRowHeightRef.current = resizingRow.initialHeight;
     const handleMouseMove = (e: MouseEvent) => {
-      const deltaY = e.clientY - resizingRow.startY;
+      const { scaleY } = getElementCssScale(gridSurfaceRef.current);
+      const deltaY = (e.clientY - resizingRow.startY) / scaleY;
       const newHeight = Math.max(20, Math.min(200, Math.round(resizingRow.initialHeight + deltaY)));
       latestResizedRowHeightRef.current = newHeight;
       setCurrentRowHeight(newHeight);
@@ -776,9 +779,7 @@ export function useGridGeometry({
     const sc = scrollContainerRef.current;
     if (!surface) return { x: 0, y: 0, onScrollbar: false };
 
-    const rect = surface.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const { x, y } = toElementLocalPoint(surface, e.clientX, e.clientY);
 
     const onScrollbar = Boolean(
       sc && (x >= sc.clientWidth || y >= sc.clientHeight)
@@ -790,8 +791,12 @@ export function useGridGeometry({
     const sc = scrollContainerRef.current;
     if (!sc) return;
 
+    const surface = gridSurfaceRef.current;
+    const { scaleY } = getElementCssScale(surface);
+    const logicalHeight = surface?.clientHeight || rect.height / scaleY;
+
     const edgeThreshold = 36;
-    if (y > rect.height - edgeThreshold) {
+    if (y > logicalHeight - edgeThreshold) {
       sc.scrollTop += 18;
     } else if (
       y < geometryRef.current.headerHeight + edgeThreshold &&

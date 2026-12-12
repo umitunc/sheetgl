@@ -13,6 +13,7 @@ import {
   ResolvedColumnStyle,
   ResolvedGroupHeaderStyle,
 } from '../theme/ColumnColorEngine';
+import { getElementCssScale } from '../utils/cssScale';
 
 export interface RenderParams {
   canvas: HTMLCanvasElement;
@@ -94,13 +95,16 @@ export class CanvasRenderer {
 
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
     const rect = canvas.getBoundingClientRect();
-    const width = Math.round(rect.width) || canvas.clientWidth || 0;
-    const height = Math.round(rect.height) || canvas.clientHeight || 0;
+    const { scaleX, scaleY } = getElementCssScale(canvas);
+    const width = canvas.clientWidth || Math.round(rect.width / scaleX) || 0;
+    const height = canvas.clientHeight || Math.round(rect.height / scaleY) || 0;
 
     if (width <= 0 || height <= 0) return;
 
-    const targetPixelWidth = Math.round(width * dpr);
-    const targetPixelHeight = Math.round(height * dpr);
+    const effectiveDprX = dpr * scaleX;
+    const effectiveDprY = dpr * scaleY;
+    const targetPixelWidth = Math.max(1, Math.round(width * effectiveDprX));
+    const targetPixelHeight = Math.max(1, Math.round(height * effectiveDprY));
 
     if (canvas.width !== targetPixelWidth || canvas.height !== targetPixelHeight) {
       canvas.width = targetPixelWidth;
@@ -109,7 +113,7 @@ export class CanvasRenderer {
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.scale(effectiveDprX, effectiveDprY);
 
     try {
       // 1. Background Fill
