@@ -18,6 +18,7 @@ export interface UseGridGeometryOptions {
   onRequestRender?: () => void;
   onActiveOverlayClear?: () => void;
   onColumnResize?: (colId: string, newWidth: number) => void;
+  onRowResize?: (newHeight: number) => void;
   onColumnOrderChange?: (columnIds: string[], reorderedColumns: ColumnDef[]) => void;
   onScrollChange?: (pos: { top: number; left: number }) => void;
 }
@@ -27,6 +28,12 @@ export interface ColumnResizeState {
   colId: string;
   startX: number;
   initialWidth: number;
+}
+
+export interface RowResizeState {
+  rowIndex: number;
+  startY: number;
+  initialHeight: number;
 }
 
 export interface UseGridGeometryReturn {
@@ -59,6 +66,10 @@ export interface UseGridGeometryReturn {
   // Resizing state
   resizingCol: ColumnResizeState | null;
   setResizingCol: React.Dispatch<React.SetStateAction<ColumnResizeState | null>>;
+  resizingRow: RowResizeState | null;
+  setResizingRow: React.Dispatch<React.SetStateAction<RowResizeState | null>>;
+  rowHeight: number;
+  setRowHeight: React.Dispatch<React.SetStateAction<number>>;
 
   // Scroll Position & Indicators
   scrollPosRef: React.MutableRefObject<{ left: number; top: number }>;
@@ -93,6 +104,7 @@ export function useGridGeometry({
   onRequestRender,
   onActiveOverlayClear,
   onColumnResize,
+  onRowResize,
   onColumnOrderChange,
   onColumnVisibilityChange,
   onScrollChange,
@@ -189,13 +201,48 @@ export function useGridGeometry({
   }, [columns, userColumns, prevUserColumns, customColumnOrder, columnOrder, hiddenColumns, rowSelectionMode]);
 
 
+  const readSavedRowHeight = useCallback((key?: string): number | null => {
+    if (!key) return null;
+    try {
+      const raw = localStorage.getItem(`sheetgl_state_v1_${key}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.rowHeight === 'number' && parsed.rowHeight >= 20 && parsed.rowHeight <= 200) {
+          return parsed.rowHeight;
+        }
+      }
+    } catch {}
+    return null;
+  }, []);
+
+  const [currentRowHeight, setCurrentRowHeight] = useState<number>(
+    () => readSavedRowHeight(storageKey) ?? rowHeight
+  );
+  useEffect(() => {
+    const saved = readSavedRowHeight(storageKey);
+    setCurrentRowHeight(saved ?? rowHeight);
+  }, [rowHeight, storageKey, readSavedRowHeight]);
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      const key = `sheetgl_state_v1_${storageKey}`;
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (parsed.rowHeight !== currentRowHeight) {
+        parsed.rowHeight = currentRowHeight;
+        localStorage.setItem(key, JSON.stringify(parsed));
+      }
+    } catch {}
+  }, [currentRowHeight, storageKey]);
+
   // 2. Geometry Engine reference
   const geometryRef = useRef<GeometryEngine>(
-    new GeometryEngine(effectiveColumns, rowHeight, headerHeight, columnGroups, groupHeaderHeight)
+    new GeometryEngine(effectiveColumns, currentRowHeight, headerHeight, columnGroups, groupHeaderHeight)
   );
 
   // Synchronously update geometry during render so canvas and summary row always have up-to-date column bounds
-  geometryRef.current.rowHeight = rowHeight;
+  geometryRef.current.rowHeight = currentRowHeight;
   geometryRef.current.setBaseHeaderHeight(headerHeight);
   geometryRef.current.setColumnGroups(columnGroups, groupHeaderHeight);
   geometryRef.current.setColumns(effectiveColumns);
@@ -330,7 +377,7 @@ export function useGridGeometry({
       }
     }
     onRequestRender?.();
-  }, [effectiveColumns, rowCount, rowHeight, headerHeight, columnGroups, groupHeaderHeight, storageKey, onRequestRender]);
+  }, [effectiveColumns, rowCount, currentRowHeight, headerHeight, columnGroups, groupHeaderHeight, storageKey, onRequestRender]);
   const [scrollIndicator, setScrollIndicator] = useState<{ visible: boolean; row: number }>({
     visible: false,
     row: 1,
@@ -371,6 +418,36 @@ export function useGridGeometry({
       window.removeEventListener('mouseup', handleMouseUp);
     };
   }, [resizingCol, onColumnResize]);
+
+  // 5b. Row Resizing State
+  const [resizingRow, setResizingRow] = useState<RowResizeState | null>(null);
+  const latestResizedRowHeightRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!resizingRow) return;
+
+    latestResizedRowHeightRef.current = resizingRow.initialHeight;
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaY = e.clientY - resizingRow.startY;
+      const newHeight = Math.max(20, Math.min(200, Math.round(resizingRow.initialHeight + deltaY)));
+      latestResizedRowHeightRef.current = newHeight;
+      setCurrentRowHeight(newHeight);
+    };
+
+    const handleMouseUp = () => {
+      if (latestResizedRowHeightRef.current !== null) {
+        onRowResize?.(latestResizedRowHeightRef.current);
+      }
+      setResizingRow(null);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [resizingRow, onRowResize]);
 
   // ResizeObserver on containers
   useEffect(() => {
@@ -772,6 +849,10 @@ export function useGridGeometry({
     moveColumn,
     resizingCol,
     setResizingCol,
+    resizingRow,
+    setResizingRow,
+    rowHeight: currentRowHeight,
+    setRowHeight: setCurrentRowHeight,
     scrollPosRef,
     scrollIndicator,
     setScrollIndicator,

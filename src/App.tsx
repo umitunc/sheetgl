@@ -184,6 +184,12 @@ const SECTOR_BENCHMARKS: Record<string, { quota: number; trend: number[] }> = {
   'clean energy': { quota: 79, trend: [22, 38, 44, 59, 67, 75, 84] },
 };
 
+const SAMPLE_AVATARS: string[] = [
+  '/avatars/avatar-1.jpg',
+  '/avatars/avatar-2.jpg',
+  '/avatars/avatar-3.jpg',
+];
+
 function generateDemoData(count: number = 10000, fillMode: DatasetFillMode = 'populated') {
   if (count <= 0 || fillMode === 'empty') {
     return [];
@@ -286,6 +292,7 @@ function generateDemoData(count: number = 10000, fillMode: DatasetFillMode = 'po
     rows.push({
       id: i,
       code: `ACC-${100000 + i}`,
+      avatar: SAMPLE_AVATARS[Math.floor(Math.random() * SAMPLE_AVATARS.length)],
       company,
       managerId: isSparse && i % 4 === 3 ? null : manager.value,
       metadata,
@@ -412,6 +419,16 @@ export function App() {
 
   const columns = useMemo<ColumnDef[]>(
     () => [
+      {
+        id: 'avatar',
+        title: 'Avatar',
+        type: 'image',
+        width: 68,
+        pinned: 'left',
+        align: 'center',
+        sortable: false,
+        filterable: false,
+      },
       {
         id: 'id',
         title: 'ID',

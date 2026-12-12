@@ -133,6 +133,8 @@ export interface SheetGLProps {
   ) => void;
   /** Callback fired when a column is interactively resized */
   onColumnResize?: (columnId: string, newWidth: number) => void;
+  /** Callback fired when row height is resized by dragging a row border. */
+  onRowResize?: (newHeight: number) => void;
   /** Whether columns can be reordered by dragging their headers (default: true) */
   allowColumnReordering?: boolean;
   /** Callback fired when columns are reordered via header drag-and-drop */
@@ -324,6 +326,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     remoteOperations: _remoteOperations,
     onFilterChange,
     onColumnResize,
+    onRowResize,
     allowColumnReordering = true,
     onColumnOrderChange,
     hiddenColumns,
@@ -921,6 +924,15 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
   // Local mouse states for 60fps canvas performance without global context thrashing
   const [cursorStyle, setCursorStyle] = useState<string>('cell');
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; title?: string } | null>(null);
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setLightboxImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImage]);
   const [fillDragState, setFillDragState] = useState<FillDragState | null>(null);
   const showToast = actions.showToast;
 
@@ -1056,6 +1068,10 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     moveColumn: handleMoveColumn,
     resizingCol,
     setResizingCol,
+    resizingRow,
+    setResizingRow,
+    rowHeight: currentRowHeight,
+    setRowHeight,
     scrollPosRef,
     scrollIndicator,
     setScrollIndicator: _setScrollIndicator,
@@ -1083,6 +1099,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     onRequestRender: () => requestRenderRef.current(),
     onActiveOverlayClear: () => actions.closeCellEditor(),
     onColumnResize,
+    onRowResize,
     onColumnOrderChange,
     onScrollChange: (pos) => {
       onScrollChange?.(pos);
@@ -3189,6 +3206,12 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       return;
     }
 
+    const rowResizeHit = geom.hitTestRowResize(x, y, st, store.getRowCount());
+    if (rowResizeHit) {
+      setCursorStyle('row-resize');
+      return;
+    }
+
     // 2. Check Header & Filter Button Hover
     if (y <= geom.headerHeight) {
       const headerHit = geom.hitTestHeader(x, y, sl);
@@ -3296,6 +3319,17 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         colId: col.id,
         startX: e.clientX,
         initialWidth: col.width,
+      });
+      return;
+    }
+
+    // A2. Row Resize Handle
+    const rowResizeHit = geom.hitTestRowResize(x, y, st, rowCount);
+    if (rowResizeHit) {
+      setResizingRow({
+        rowIndex: rowResizeHit.rowIndex,
+        startY: e.clientY,
+        initialHeight: geom.rowHeight,
       });
       return;
     }
@@ -3496,6 +3530,12 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
     const colDef = geom.columns[hit.col];
     const colType = (colDef?.type || '').toLowerCase();
+    if (colType === 'image' && e.button === 0 && vRow && vRow.type === 'data') {
+      const imgVal = vRow.data?.[colDef.id];
+      if (typeof imgVal === 'string' && imgVal.trim()) {
+        setLightboxImage({ src: imgVal.trim(), title: colDef.title });
+      }
+    }
     const isInteractiveCol =
       colType === 'action' || colType === 'dropdownbutton' || colType === 'pdf' || colType === 'rfi';
 
@@ -3666,6 +3706,14 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         autoSizeColumn(col.id);
         return;
       }
+    }
+
+    // Double-clicking Row Resize Handle -> Reset Row Height to default
+    const rowResizeHit = geom.hitTestRowResize(x, y, st, store.getRowCount());
+    if (rowResizeHit) {
+      setRowHeight(rowHeight);
+      onRowResize?.(rowHeight);
+      return;
     }
 
     // Double-clicking Fill Handle -> duplicate down!
@@ -5042,6 +5090,68 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             />
           );
         })()}
+
+        {lightboxImage && (
+          <div
+            onClick={() => setLightboxImage(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9999,
+              backgroundColor: 'rgba(15, 23, 42, 0.72)',
+              backdropFilter: 'blur(4px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 24,
+              cursor: 'zoom-out',
+            }}
+          >
+            <div
+              onClick={(ev) => ev.stopPropagation()}
+              style={{
+                position: 'relative',
+                maxWidth: '90vw',
+                maxHeight: '90vh',
+                borderRadius: 16,
+                overflow: 'hidden',
+                background: resolvedTheme.isDark ? '#1e293b' : '#ffffff',
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+                padding: 12,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 8,
+                cursor: 'default',
+              }}
+            >
+              <img
+                src={lightboxImage.src}
+                alt={lightboxImage.title || 'Preview'}
+                style={{
+                  maxWidth: '75vw',
+                  maxHeight: '75vh',
+                  minWidth: 240,
+                  minHeight: 240,
+                  objectFit: 'contain',
+                  borderRadius: 12,
+                  display: 'block',
+                }}
+              />
+              {lightboxImage.title && (
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: resolvedTheme.isDark ? '#e2e8f0' : '#334155',
+                  }}
+                >
+                  {lightboxImage.title}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* 6. EXCEL RIGHT-CLICK CONTEXT MENU */}
         {contextMenu && (() => {

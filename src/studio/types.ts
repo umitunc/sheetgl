@@ -62,6 +62,7 @@ export const COLUMN_PRESETS: Record<ColumnPresetId, string[]> = {
     'yoyGrowth',
   ],
   enterprise: [
+    'avatar',
     'id',
     'code',
     'company',
@@ -81,6 +82,7 @@ export const COLUMN_PRESETS: Record<ColumnPresetId, string[]> = {
     'date',
   ],
   all: [
+    'avatar',
     'id',
     'code',
     'company',

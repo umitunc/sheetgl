@@ -805,6 +805,43 @@ export class GeometryEngine {
     return null;
   }
 
+  public hitTestRowResize(
+    canvasX: number,
+    canvasY: number,
+    scrollTop: number,
+    rowCount: number
+  ): { rowIndex: number } | null {
+    if (canvasX < 0 || canvasX > this.rowNumberWidth) return null;
+    if (canvasY <= this.headerHeight || rowCount <= 0) return null;
+
+    const virtualY = canvasY - this.headerHeight + scrollTop;
+    if (virtualY < 0) return null;
+
+    const rowIndex = Math.floor(virtualY / this.rowHeight);
+    if (rowIndex >= rowCount) {
+      // Check bottom border of the last row
+      const lastRowBottomY = this.headerHeight + rowCount * this.rowHeight - scrollTop;
+      if (Math.abs(canvasY - lastRowBottomY) <= 4) {
+        return { rowIndex: rowCount - 1 };
+      }
+      return null;
+    }
+
+    const rowBottomY = this.headerHeight + (rowIndex + 1) * this.rowHeight - scrollTop;
+    if (Math.abs(canvasY - rowBottomY) <= 4) {
+      return { rowIndex };
+    }
+
+    if (rowIndex > 0) {
+      const rowTopY = this.headerHeight + rowIndex * this.rowHeight - scrollTop;
+      if (Math.abs(canvasY - rowTopY) <= 4) {
+        return { rowIndex: rowIndex - 1 };
+      }
+    }
+
+    return null;
+  }
+
   public hitTestColumnResize(
     canvasX: number,
     canvasY: number,
