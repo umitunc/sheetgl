@@ -241,14 +241,22 @@ export const GridProvider: React.FC<GridProviderProps> = ({
     }
   }, [toolbar]);
 
-  const prevSummaryRow = useRef(summaryRow);
+  const prevSummaryRow = useRef<typeof summaryRow>(undefined);
+  const prevSummaryStore = useRef<typeof store>(undefined);
   useEffect(() => {
-    if (summaryRow !== undefined && summaryRow !== prevSummaryRow.current) {
+    const summaryChanged = summaryRow !== undefined && summaryRow !== prevSummaryRow.current;
+    const storeChanged = store !== prevSummaryStore.current;
+    if (summaryRow !== undefined && (summaryChanged || storeChanged)) {
       prevSummaryRow.current = summaryRow;
+      prevSummaryStore.current = store;
       if (typeof summaryRow === 'boolean') {
-        dispatch({ type: 'UPDATE_SUMMARY_CONFIG', payload: { visible: summaryRow } });
+        if (summaryChanged) {
+          dispatch({ type: 'UPDATE_SUMMARY_CONFIG', payload: { visible: summaryRow } });
+        }
       } else if (summaryRow) {
-        dispatch({ type: 'UPDATE_SUMMARY_CONFIG', payload: summaryRow });
+        if (summaryChanged) {
+          dispatch({ type: 'UPDATE_SUMMARY_CONFIG', payload: summaryRow });
+        }
         if (summaryRow.columnSummaryTypes && store && typeof (store).setSummaryType === 'function') {
           for (const [colId, sType] of Object.entries(summaryRow.columnSummaryTypes)) {
             (store).setSummaryType(colId, sType);
