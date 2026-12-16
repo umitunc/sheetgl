@@ -1,6 +1,7 @@
 export { SheetGL } from './ui/SheetGL';
 export { SHEETGL_VERSION } from './version';
 export type { SheetGLProps } from './ui/SheetGL';
+export type { SelectionSummaryStats } from './ui/SummaryFooter';
 export { RowDetailDrawer } from './overlays/RowDetailDrawer';
 export type { MasterDetailConfig, RowDetailPanelProps, RowDetailDrawerProps } from './overlays/RowDetailDrawer';
 export type { GridApi, NormalizedCellRange } from './core/GridApi';
