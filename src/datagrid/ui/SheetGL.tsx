@@ -54,6 +54,7 @@ import { PdfPreviewModalOverlay } from '../overlays/PdfPreviewModalOverlay';
 import { BatchChangesModal } from '../overlays/BatchChangesModal';
 import { DeleteConfirmProgressModal } from '../overlays/DeleteConfirmProgressModal';
 import { RowDetailDrawer, MasterDetailConfig } from '../overlays/RowDetailDrawer';
+import { DetailPanelOverlay } from '../renderer/masterdetail/DetailPanelOverlay';
 import { ToolBar } from './ToolBar';
 import { FormulaBar } from './FormulaBar';
 import { SummaryFooter, SelectionSummaryStats } from './SummaryFooter';
@@ -220,6 +221,11 @@ export interface SheetGLProps {
   /** Callback fired when a group row is expanded or collapsed */
   onGroupExpansionChanged?: (expandedKeys: Set<string>) => void;
 
+  /** Custom React template to render in the expandable Master-Detail row drawer */
+  masterDetailTemplate?: (rowData: any, rowIndex?: number) => React.ReactNode;
+  /** Pixel height of the expanded Master-Detail row drawer (default: 160) */
+  detailRowHeight?: number;
+
   /** Whether the grid is currently loading data; displays a built-in preloader instead of the empty state */
   loading?: boolean;
   /** Optional custom message displayed inside the built-in loading preloader */
@@ -354,6 +360,8 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     groupBy: userGroupBy,
     expandedGroupKeys: userExpandedGroupKeys,
     onGroupExpansionChanged,
+    masterDetailTemplate,
+    detailRowHeight = 160,
     loading = false,
     loadingText,
     pagination,
@@ -1061,9 +1069,30 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     }
   }, [infiniteCfg]);
 
+  // 4a. Master-Detail Expanded Rows State
+  const [expandedMasterRows, setExpandedMasterRows] = useState<Set<any>>(new Set());
+
+  const toggleMasterRow = useCallback(
+    (rowKey: any, _rowIndex?: number) => {
+      setExpandedMasterRows((prev) => {
+        const next = new Set(prev);
+        if (next.has(rowKey)) {
+          next.delete(rowKey);
+        } else {
+          next.add(rowKey);
+        }
+        return next;
+      });
+      requestRenderRef.current();
+    },
+    []
+  );
+
   const isInfiniteLoading = infiniteCfg.loading || infiniteInternalLoading;
 
   const scrollSaveTimerRef = useRef<number | null>(null);
+
+  // 4b. Geometry & Layout Hook
   const {
     containerRef,
     gridSurfaceRef,
@@ -1144,6 +1173,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     },
   });
 
+
   const historyRef = useRef<HistoryManager>(new HistoryManager(100));
   const [actionDropdown, setActionDropdown] = useState<{
     x: number;
@@ -1212,6 +1242,29 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       };
     }
   }, [rawStore]);
+
+  // Master-Detail Dynamic Row Heights Synchronization (Fixes index drift on sort/filter/search)
+  useEffect(() => {
+    const geom = geometryRef.current;
+    geom.clearCustomRowHeights();
+    if (!masterDetailTemplate || expandedMasterRows.size === 0) {
+      requestRenderRef.current();
+      return;
+    }
+    const rowCount = store.getRowCount();
+    const idField = (store as any).getKeyField?.() || (store as any).keyField || 'id';
+    const expHeight = geom.rowHeight + (detailRowHeight || 160);
+
+    for (let i = 0; i < rowCount; i++) {
+      const vRow = store.getViewRow(i);
+      if (!vRow || vRow.type !== 'data') continue;
+      const key = vRow.data?.[idField] ?? vRow.data?.uuid ?? vRow.data?.id ?? vRow.data?.legacy_id ?? i;
+      if (key !== undefined && expandedMasterRows.has(key)) {
+        geom.setRowHeight(i, expHeight);
+      }
+    }
+    requestRenderRef.current();
+  }, [storeVersion, expandedMasterRows, store, detailRowHeight, masterDetailTemplate, sortRules, columnFilters, searchKeyword]);
 
   // Persist columnFilters and sortRules changes per storageKey
   const hydratedStorageKeyRef = useRef<string | undefined>(storageKey);
@@ -1385,6 +1438,8 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         zebraStriping: zebraStriping ?? rowAlternationEnabled ?? true,
         streamingEngine: streamingEngineRef.current,
         getRowStyle: getRowStyle || onRowPrepared ? effectiveGetRowStyle : undefined,
+        hasMasterDetail: Boolean(masterDetailTemplate),
+        expandedMasterRows,
         onRequestRender: () => requestRenderRef.current(),
       });
 
@@ -1409,6 +1464,8 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     getRowStyle,
     onRowPrepared,
     keyField,
+    masterDetailTemplate,
+    expandedMasterRows,
     isGridLoading,
   ]);
 
@@ -1658,7 +1715,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
   useEffect(() => {
     requestRender();
-  }, [requestRender, resolvedTheme, currentLocale, storeVersion, groupVersion, effectiveColumns, selectionVersion, rowSelectionMode, selectedRowKeysSet, effectiveStore]);
+  }, [requestRender, resolvedTheme, currentLocale, storeVersion, groupVersion, effectiveColumns, selectionVersion, rowSelectionMode, selectedRowKeysSet, effectiveStore, expandedMasterRows]);
 
   // 6c. PDF Preview Custom Event Listener
   useEffect(() => {
@@ -3182,7 +3239,8 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       if (isSpecialInteractive && !hasCustomEditor && !hasPluginEditor) return;
 
       const screenRect = geom.getColumnScreenRect(col, scrollPosRef.current.left);
-      const y = geom.headerHeight + row * geom.rowHeight - scrollPosRef.current.top;
+      const rowRect = geom.getRowScreenRect(row, scrollPosRef.current.top);
+      const y = rowRect.y;
 
       setEditorValidationError(null);
       setIsEditorValidating(false);
@@ -3192,7 +3250,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         x: screenRect.x,
         y,
         width: screenRect.width,
-        height: geom.rowHeight,
+        height: Math.min(rowRect.height, geom.rowHeight),
         column: colDef,
         initialValue: vRow.data[colDef.id],
         initialChar,
@@ -3260,7 +3318,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     }
 
     // 2b. Check Group Row Hover (Across entire row width including left chevron)
-    const hoveredRowIdx = Math.floor((y - geom.headerHeight + st) / geom.rowHeight);
+    const hoveredRowIdx = geom.findRowIndexAtY(y - geom.headerHeight + st);
     if (hoveredRowIdx >= 0 && hoveredRowIdx < store.getRowCount()) {
       const hVRow = store.getViewRow(hoveredRowIdx);
       if (hVRow && hVRow.type === 'group') {
@@ -3467,7 +3525,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
     // C2. Group Row Click (Works anywhere across the group row, including the left toggle button!)
     if (y > geom.headerHeight) {
-      const clickedRowIdx = Math.floor((y - geom.headerHeight + st) / geom.rowHeight);
+      const clickedRowIdx = geom.findRowIndexAtY(y - geom.headerHeight + st);
       if (clickedRowIdx >= 0 && clickedRowIdx < rowCount) {
         const clickedVRow = effectiveStore.getViewRow(clickedRowIdx);
         const isGroup = Boolean(
@@ -3520,9 +3578,19 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       }
     }
 
-    // E. Row Number Gutter Click (Select Full Row)
+    // E. Row Number Gutter Click (Select Full Row or Toggle Master-Detail Drawer)
     const rowNumHit = geom.hitTestRowNumber(x, y, st, rowCount);
     if (rowNumHit !== null && geom.columns.length > 0) {
+      if (masterDetailTemplate && x <= 26) {
+        const vr = store.getViewRow(rowNumHit);
+        if (vr && vr.type === 'data') {
+          const keyField = (store as any).getKeyField?.() || (store as any).keyField || 'id';
+          const rowKey = vr.data[keyField] ?? vr.data.id ?? vr.data.legacy_id ?? rowNumHit;
+          toggleMasterRow(rowKey, rowNumHit);
+          return;
+        }
+      }
+
       if (e.shiftKey) {
         selectionRef.current.setRangeEnd(rowNumHit, geom.columns.length - 1);
       } else {
@@ -3799,7 +3867,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
     // 1b. Group Row Right-Click
     if (y > geom.headerHeight) {
-      const clickedRowIdx = Math.floor((y - geom.headerHeight + st) / geom.rowHeight);
+      const clickedRowIdx = geom.findRowIndexAtY(y - geom.headerHeight + st);
       if (clickedRowIdx >= 0 && clickedRowIdx < rowCount) {
         const gRow = store.getViewRow(clickedRowIdx);
         if (gRow && gRow.type === 'group') {
@@ -4970,6 +5038,22 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
           >
             <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>{toastMessage.type === "warning" && <MaterialIcon name="lock" size={13} color="#FFFFFF" />}<span>{toastMessage.text}</span></span>
           </div>
+        )}
+
+        {/* 3b. MASTER-DETAIL ROW EXPANDED DRAWERS OVERLAY */}
+        {masterDetailTemplate && (
+          <DetailPanelOverlay
+            expandedMasterRows={expandedMasterRows}
+            store={store}
+            geometry={geometryRef.current}
+            scrollTop={scrollPosRef.current.top}
+            scrollLeft={scrollPosRef.current.left}
+            viewportWidth={gridSurfaceRef.current?.clientWidth || 1200}
+            viewportHeight={gridSurfaceRef.current?.clientHeight || 600}
+            masterDetailTemplate={masterDetailTemplate}
+            theme={resolvedTheme}
+            detailRowHeight={detailRowHeight || 160}
+          />
         )}
 
         {/* 4. DYNAMIC MICRO-DOM CELL EDITOR */}
