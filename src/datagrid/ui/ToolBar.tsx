@@ -882,24 +882,27 @@ export const ToolBar: React.FC<ToolBarProps> = ({
 
               {showColSettings && (
                 <div
+                  data-sheetgl-col-settings="true"
                   onMouseDown={(e) => e.stopPropagation()}
                   style={{
                     position: isMobile ? 'fixed' : 'absolute',
                     left: isMobile ? 10 : undefined,
                     right: isMobile ? 10 : 0,
                     top: isMobile ? 64 : 'calc(100% + 6px)',
-                    width: isMobile ? 'auto' : 400,
-                    maxWidth: isMobile ? 420 : undefined,
+                    width: isMobile ? 'auto' : 420,
+                    maxWidth: isMobile ? 420 : 'calc(100vw - 24px)',
                     margin: isMobile ? '0 auto' : undefined,
-                    maxHeight: isMobile ? '78vh' : 420,
-                    overflowY: 'auto',
+                    maxHeight: isMobile ? '78vh' : 'min(440px, calc(100vh - 140px))',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
                     backgroundColor: theme.dom.popoverBg,
                     color: theme.dom.popoverText,
                     border: `1px solid ${theme.dom.popoverBorder}`,
                     borderRadius: 10,
                     boxShadow: theme.dom.popoverShadow,
                     backdropFilter: theme.dom.glassBackdrop,
-                    padding: 12,
+                    padding: 0,
                     zIndex: isMobile ? 600 : 200,
                   }}
                 >
@@ -909,8 +912,8 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      marginBottom: 8,
-                      paddingBottom: 6,
+                      flexShrink: 0,
+                      padding: '10px 12px 8px',
                       borderBottom: `1px solid ${theme.dom.popoverBorder}`,
                     }}
                   >
@@ -984,6 +987,16 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                     </button>
                   </div>
 
+                  <div
+                    data-sheetgl-col-settings-body="true"
+                    style={{
+                      flex: '1 1 auto',
+                      minHeight: 0,
+                      overflowY: 'auto',
+                      padding: '10px 12px 12px',
+                      scrollPaddingTop: 10,
+                    }}
+                  >
                   {settingsTab === 'columns' ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {availableColumns.map((col) => {
@@ -1084,7 +1097,11 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                                   size={11}
                                   color={isRO ? '#FF9F0A' : '#30D158'}
                                 />
-                                <span>{isRO ? 'ReadOnly' : 'Write'}</span>
+                                <span>
+                                  {isRO
+                                    ? (isTR ? 'Salt Okunur' : 'ReadOnly')
+                                    : (isTR ? 'Yazılabilir' : 'Write')}
+                                </span>
                               </button>
 
                               {/* Toggle Pin */}
@@ -1153,12 +1170,12 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                                   cursor: 'pointer',
                                 }}
                               >
-                                <option value="none">No Sum</option>
-                                <option value="sum">SUM</option>
-                                <option value="avg">AVG</option>
-                                <option value="min">MIN</option>
-                                <option value="max">MAX</option>
-                                <option value="count">COUNT</option>
+                                <option value="none">{isTR ? 'Özet Yok' : 'No Sum'}</option>
+                                <option value="sum">{isTR ? 'Toplam' : 'SUM'}</option>
+                                <option value="avg">{isTR ? 'Ortalama' : 'AVG'}</option>
+                                <option value="min">{isTR ? 'Min' : 'MIN'}</option>
+                                <option value="max">{isTR ? 'Maks' : 'MAX'}</option>
+                                <option value="count">{isTR ? 'Sayı' : 'COUNT'}</option>
                               </select>
                                 </>
                               )}
@@ -1453,6 +1470,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                       )}
                     </div>
                   )}
+                  </div>
                 </div>
               )}
             </div>
