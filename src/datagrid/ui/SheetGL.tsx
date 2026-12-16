@@ -131,6 +131,8 @@ export interface SheetGLProps {
   onSelectionModeChange?: (mode: RowSelectionMode) => void;
   selectedRowKeys?: any[];
   onSelectionChanged?: (selectedRowKeys: any[], selectedRowsData: any[]) => void;
+  /** Live selection rectangle aggregation stats (count, numericCount, sum, avg, min, max) */
+  onSelectionStatsChange?: (stats: SelectionSummaryStats | null) => void;
   /** Optional callback when user clicks the Select-All header checkbox to select all rows (e.g. for remote/virtual stores) */
   onSelectAllRows?: () => void | Promise<void>;
   onPermissionsChange?: (permissions: GridPermissions) => void;
@@ -319,6 +321,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     keyField = 'id',
     onSelectionModeChange,
     onSelectionChanged,
+    onSelectionStatsChange,
     onSelectAllRows,
     onPermissionsChange,
     onPdfPreviewClick,
@@ -4562,11 +4565,17 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         const val = vRow.data[colDef.id];
         if (val !== null && val !== undefined && val !== '') {
           count++;
-          if (typeof val === 'number' && !isNaN(val)) {
+          const num =
+            typeof val === 'number'
+              ? val
+              : typeof val === 'string' && /^-?\d+([.,]\d+)?$/.test(val.trim())
+              ? parseFloat(val.trim().replace(',', '.'))
+              : NaN;
+          if (!isNaN(num) && isFinite(num)) {
             numericCount++;
-            sum += val;
-            if (val < min) min = val;
-            if (val > max) max = val;
+            sum += num;
+            if (num < min) min = num;
+            if (num > max) max = num;
           }
         }
       }
@@ -4581,6 +4590,10 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       max: numericCount > 0 ? max : 0,
     };
   }, [store, selectionVersion, storeVersion]);
+
+  useEffect(() => {
+    onSelectionStatsChange?.(selectionStats);
+  }, [selectionStats, onSelectionStatsChange]);
 
   // Active Cell & Pending Batch Changes Info
   const currentColumn = geometryRef.current.columns[selectedCellUI.col];
