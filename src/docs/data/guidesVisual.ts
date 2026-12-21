@@ -1,4 +1,5 @@
 import { ColumnGuideItem } from '../types';
+import { showDocToast } from '../utils/docToast';
 
 export const VISUAL_GUIDES: ColumnGuideItem[] = [
   {
@@ -115,10 +116,10 @@ export const VISUAL_GUIDES: ColumnGuideItem[] = [
       buttonText: '⋯',
       actionMenuAlign: 'right',
       actionMenuItems: [
-        { id: 'edit', label: 'Düzenle', icon: 'edit', onClick: (row) => alert(`Düzenle: ${row.company}`) },
-        { id: 'view', label: 'Detayları Gör', icon: 'visibility', onClick: (row) => alert(`Detay: ${row.company}`) },
+        { id: 'edit', label: 'Düzenle', icon: 'edit', onClick: (row) => showDocToast(`Düzenle: ${row.company}`) },
+        { id: 'view', label: 'Detayları Gör', icon: 'visibility', onClick: (row) => showDocToast(`Detay: ${row.company}`) },
         { divider: true },
-        { id: 'delete', label: 'Kaydı Sil', icon: 'delete', danger: true, onClick: (row) => alert(`Sil: ${row.company}`) },
+        { id: 'delete', label: 'Kaydı Sil', icon: 'delete', danger: true, onClick: (row) => showDocToast(`Sil: ${row.company}`, 'danger') },
       ],
     },
     sampleRows: [
