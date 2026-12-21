@@ -2890,6 +2890,10 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
   useEffect(() => {
     if (!isDraggingSelection && !isDraggingRowNumbers && !fillDragState) return;
 
+    const prevUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = 'none';
+    window.getSelection()?.removeAllRanges();
+
     const handleWindowMouseMove = (e: MouseEvent) => {
       const surface = gridSurfaceRef.current;
       const sc = scrollContainerRef.current;
@@ -3078,6 +3082,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     window.addEventListener('mouseup', handleWindowMouseUp);
     window.addEventListener('blur', handleWindowMouseUp);
     return () => {
+      document.body.style.userSelect = prevUserSelect;
       window.removeEventListener('mousemove', handleWindowMouseMove);
       window.removeEventListener('mouseup', handleWindowMouseUp);
       window.removeEventListener('blur', handleWindowMouseUp);
@@ -3574,6 +3579,8 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     if (canDup) {
       const fhHit = geom.hitTestFillHandle(x, y, sl, st, selectionRef.current);
       if (fhHit) {
+        e.preventDefault();
+        window.getSelection()?.removeAllRanges();
         const norm = selectionRef.current.getNormalizedRange();
         setFillDragState({
           mode: fhHit,
