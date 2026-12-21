@@ -1,4 +1,4 @@
-﻿import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { ColumnDef, ColumnGroupDef, RowSelectionMode } from '../types/grid';
 import { GeometryEngine } from '../core/GeometryEngine';
 import { ColumnManager } from '../core/ColumnManager';
@@ -265,7 +265,7 @@ export function useGridGeometry({
   );
 
   // Synchronously update geometry during render so canvas and summary row always have up-to-date column bounds
-  geometryRef.current.rowHeight = currentRowHeight;
+  geometryRef.current.setDefaultRowHeight(currentRowHeight);
   geometryRef.current.setBaseHeaderHeight(headerHeight);
   geometryRef.current.setColumnGroups(columnGroups, groupHeaderHeight);
   geometryRef.current.setColumns(effectiveColumns);

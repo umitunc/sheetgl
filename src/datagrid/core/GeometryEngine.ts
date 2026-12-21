@@ -125,6 +125,18 @@ export class GeometryEngine {
     }
   }
 
+  public setDefaultRowHeight(height: number): void {
+    const h = height || 34;
+    if (this.rowHeight !== h || this.defaultRowHeight !== h) {
+      this.rowHeight = h;
+      this.defaultRowHeight = h;
+      this.offsetsValid = false;
+      if (this.rowCount > 0) {
+        this.recalculateRowOffsets(this.rowCount);
+      }
+    }
+  }
+
   public getColumnGroup(col: ColumnDef): ColumnGroupDef | undefined {
     return this.colToGroupMap.get(col.id);
   }

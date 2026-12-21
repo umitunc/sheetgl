@@ -42,4 +42,19 @@ describe('GeometryEngine — Master-Detail & Variable Row Heights', () => {
     expect(engine.getRowHeight(2)).toBe(34);
     expect(engine.getTotalHeight(4)).toBe(4 * 34);
   });
+
+  it('recalculates rowOffsets and defaultRowHeight when setDefaultRowHeight is called', () => {
+    const engine = new GeometryEngine(cols, 34, 38);
+    engine.recalculateRowOffsets(4);
+    expect(engine.getRowOffset(2)).toBe(68);
+    expect(engine.getTotalHeight(4)).toBe(136);
+
+    engine.setDefaultRowHeight(60);
+    expect(engine.rowHeight).toBe(60);
+    expect(engine.defaultRowHeight).toBe(60);
+    expect(engine.getRowHeight(0)).toBe(60);
+    expect(engine.getRowOffset(1)).toBe(60);
+    expect(engine.getRowOffset(2)).toBe(120);
+    expect(engine.getTotalHeight(4)).toBe(240);
+  });
 });

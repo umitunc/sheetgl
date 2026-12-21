@@ -90,6 +90,8 @@ export const ActionDropdownOverlay: React.FC<ActionDropdownOverlayProps> = ({
     <div
       ref={menuRef}
       role="menu"
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
       onMouseMove={(e) => e.stopPropagation()}
       onMouseUp={(e) => e.stopPropagation()}
