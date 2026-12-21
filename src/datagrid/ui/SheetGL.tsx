@@ -126,6 +126,8 @@ export interface SheetGLProps {
   onSummaryConfigChange?: (config: GridSummaryConfig) => void;
   /** Whether to show the Excel Formula & Coordinate Bar below the toolbar (default: true) */
   showFormulaBar?: boolean;
+  /** Whether right-click context menu is enabled on the grid surface (default: true) */
+  enableContextMenu?: boolean;
   /** Row selection mode: 'none' | 'single' (Single Choice) | 'multiple' (Multiple Choice with checkboxes) */
   selectionMode?: RowSelectionMode;
   onSelectionModeChange?: (mode: RowSelectionMode) => void;
@@ -313,6 +315,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     onToolbarConfigChange,
     onSummaryConfigChange,
     showFormulaBar: showFormulaBarProp,
+    enableContextMenu = true,
     enterNavigation = 'auto',
     zebraStriping,
     rowAlternationEnabled,
@@ -3841,6 +3844,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
   const handleSurfaceContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
+    if (!enableContextMenu) return;
     const { x, y, onScrollbar } = getViewportCoords(e);
     if (onScrollbar) return;
 
@@ -5292,7 +5296,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         )}
 
         {/* 6. EXCEL RIGHT-CLICK CONTEXT MENU */}
-        {contextMenu && (() => {
+        {enableContextMenu && contextMenu && (() => {
           const surfaceRect = gridSurfaceRef.current?.getBoundingClientRect();
           const { width: logicalVw, height: logicalVh, zoom } = getLogicalViewportSize(
             gridSurfaceRef.current?.clientWidth || 1000,
