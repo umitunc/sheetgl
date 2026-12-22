@@ -788,7 +788,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     };
   }, [rawStore]);
 
-  const isGridLoading = Boolean(loading || (storeLoading && effectiveStore.getRowCount() === 0));
+  const isGridLoading = Boolean(loading || storeLoading);
   const isReadonlyMode = Boolean(readOnly || permissions?.mode === 'readonly' || permissions?.mode === 'read');
   const showFormulaBar = showFormulaBarProp ?? !readOnly;
 
