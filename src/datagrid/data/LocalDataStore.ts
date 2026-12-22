@@ -26,6 +26,8 @@ export class LocalDataStore implements IDataStore {
   private currentSort: SortDescriptor[] = [];
   private currentGroups: GroupDescriptor[] = [];
   private expandedGroupKeys = new Set<string>();
+  private searchOptionLabels: Record<string, Record<string, string>> = {};
+  private searchOptionLabelsKey: string = '';
 
   // Configurable summary types per column
   private summaryTypes: Record<string, SummaryType> = {};
@@ -140,6 +142,20 @@ export class LocalDataStore implements IDataStore {
     this.currentFilter = filter;
     this.recompute();
     return Promise.resolve();
+  }
+
+  public setSearchOptionLabels(labels: Record<string, Record<string, string>>): void {
+    const nextKey = JSON.stringify(labels || {});
+    if (nextKey === this.searchOptionLabelsKey) return;
+    this.searchOptionLabels = labels || {};
+    this.searchOptionLabelsKey = nextKey;
+    for (let i = 0; i < this.rawData.length; i++) {
+      delete this.rawData[i].__searchIndex;
+    }
+    this.distinctCache.clear();
+    if (this.currentSearch) {
+      this.recompute();
+    }
   }
 
   public async setSearch(keyword: string): Promise<void> {
@@ -759,7 +775,9 @@ export class LocalDataStore implements IDataStore {
         sourceRows = sourceRows.filter((row) => FilterEngine.evaluateRow(row, baseFilter!));
       }
       if (cleanGlobalSearch) {
-        sourceRows = sourceRows.filter((row) => FilterEngine.matchSearch(row, cleanGlobalSearch));
+        sourceRows = sourceRows.filter((row) =>
+          FilterEngine.matchSearch(row, cleanGlobalSearch, this.searchOptionLabels)
+        );
       }
 
       const counts = new Map<any, number>();
@@ -920,11 +938,13 @@ export class LocalDataStore implements IDataStore {
       filtered = filtered.filter((row) => FilterEngine.evaluateRow(row, this.currentFilter));
     }
 
-    // 2. Global Search (Fast Lowercase Pre-Indexed Substring Search)
+    // 2. Global Search (Fast Lowercase Pre-Indexed Substring Search, incl. select option labels)
     if (this.currentSearch) {
-      const cleanKeyword = this.currentSearch.toLowerCase().trim();
+      const cleanKeyword = this.currentSearch.toLocaleLowerCase('tr-TR').trim();
       if (cleanKeyword) {
-        filtered = filtered.filter((row) => FilterEngine.matchSearch(row, cleanKeyword));
+        filtered = filtered.filter((row) =>
+          FilterEngine.matchSearch(row, cleanKeyword, this.searchOptionLabels)
+        );
       }
     }
 

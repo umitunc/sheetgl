@@ -634,13 +634,28 @@ export class FilterEngine {
     }
   }
 
-  public static buildRowSearchIndex(row: Record<string, any>): string {
+  public static buildRowSearchIndex(
+    row: Record<string, any>,
+    optionLabels?: Record<string, Record<string, string>>
+  ): string {
     const parts: string[] = [];
     for (const k in row) {
       if (k.startsWith('__') || k === 'sparkline') continue;
       const v = row[k];
       if (v !== null && v !== undefined && v !== '') {
         parts.push(this.stringifyValue(v));
+        const colOptions = optionLabels?.[k];
+        if (colOptions) {
+          if (Array.isArray(v)) {
+            for (const elem of v) {
+              const lbl = colOptions[String(elem)];
+              if (lbl) parts.push(lbl);
+            }
+          } else {
+            const lbl = colOptions[String(v)];
+            if (lbl) parts.push(lbl);
+          }
+        }
         if (typeof v === 'string' && v.length >= 8 && v.length <= 25) {
           const pd = this.parseDateParts(v);
           if (pd) {
@@ -652,14 +667,18 @@ export class FilterEngine {
         }
       }
     }
-    const idx = parts.join('\x1f').toLowerCase();
+    const idx = parts.join('\x1f').toLocaleLowerCase('tr-TR');
     row.__searchIndex = idx;
     return idx;
   }
 
-  public static matchSearch(row: Record<string, any>, cleanKeyword: string): boolean {
+  public static matchSearch(
+    row: Record<string, any>,
+    cleanKeyword: string,
+    optionLabels?: Record<string, Record<string, string>>
+  ): boolean {
     if (!cleanKeyword) return true;
-    const indexStr: string = row.__searchIndex ?? this.buildRowSearchIndex(row);
-    return indexStr.includes(cleanKeyword);
+    const indexStr: string = row.__searchIndex ?? this.buildRowSearchIndex(row, optionLabels);
+    return indexStr.includes(cleanKeyword.toLocaleLowerCase('tr-TR'));
   }
 }

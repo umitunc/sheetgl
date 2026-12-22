@@ -1380,6 +1380,54 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
     onRequestRender: () => requestRenderRef.current(),
   });
 
+  const activeRowKeyRef = useRef<any>(null);
+  useEffect(() => {
+    const active = selectionRef.current.activeCell;
+    if (active && active.row >= 0 && active.row < effectiveStore.getRowCount()) {
+      const vr = effectiveStore.getViewRow(active.row);
+      if (vr && vr.type === 'data') {
+        activeRowKeyRef.current = resolveStoreRowKey(vr.data, effectiveStore, active.row);
+      }
+    }
+  }, [selectionVersion]);
+
+  useEffect(() => {
+    const targetKey = activeRowKeyRef.current;
+    if (targetKey === null || targetKey === undefined) return;
+    const active = selectionRef.current.activeCell;
+    const rowCount = effectiveStore.getRowCount();
+    if (active && active.row >= 0 && active.row < rowCount) {
+      const currentVr = effectiveStore.getViewRow(active.row);
+      if (currentVr && currentVr.type === 'data') {
+        const curKey = resolveStoreRowKey(currentVr.data, effectiveStore, active.row);
+        if (curKey === targetKey || String(curKey) === String(targetKey)) {
+          return;
+        }
+      }
+    }
+    let foundIdx = -1;
+    for (let i = 0; i < rowCount; i++) {
+      const vr = effectiveStore.getViewRow(i);
+      if (!vr || vr.type !== 'data') continue;
+      const rk = resolveStoreRowKey(vr.data, effectiveStore, i);
+      if (rk === targetKey || String(rk) === String(targetKey)) {
+        foundIdx = i;
+        break;
+      }
+    }
+    if (foundIdx >= 0) {
+      const col = active ? active.col : 0;
+      selectionRef.current.setActiveCell(foundIdx, col);
+      setSelectedCellUI({ row: foundIdx, col });
+      setSelectionVersion((v) => v + 1);
+      requestRenderRef.current();
+    } else if (active) {
+      clearSelection();
+      activeRowKeyRef.current = null;
+      requestRenderRef.current();
+    }
+  }, [storeVersion, searchKeyword, columnFilters, sortRules, effectiveStore]);
+
   const activeFilterColumnIds = useMemo(
     () => new Set(Object.keys(columnFilters)),
     [columnFilters]
@@ -3550,7 +3598,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             store.toggleGroup(gKey);
             setStoreVersion((v) => v + 1);
             requestRender();
-            containerRef.current?.focus();
+            containerRef.current?.focus({ preventScroll: true });
             return;
           }
         }
@@ -3614,7 +3662,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       setIsDraggingRowNumbers(true);
       setSelectionVersion((v) => v + 1);
       requestRender();
-      containerRef.current?.focus();
+      containerRef.current?.focus({ preventScroll: true });
       return;
     }
 
@@ -3727,7 +3775,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
         return next;
       });
       requestRender();
-      containerRef.current?.focus();
+      containerRef.current?.focus({ preventScroll: true });
       return;
     }
 
@@ -3791,14 +3839,14 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
 
         requestRender();
         if (shouldFocusContainer) {
-          containerRef.current?.focus();
+          containerRef.current?.focus({ preventScroll: true });
         }
         return;
       }
     }
 
     requestRender();
-    containerRef.current?.focus();
+    containerRef.current?.focus({ preventScroll: true });
   };
 
   const handleSurfaceDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -5175,7 +5223,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
                 } else {
                   requestRender();
                 }
-                containerRef.current?.focus();
+                containerRef.current?.focus({ preventScroll: true });
               } else {
                 // Keep editor open with user's attempted value so they can fix the validation error or press Escape
                 setActiveOverlay((prev) =>
@@ -5193,7 +5241,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
               setEditorValidationError(null);
               setIsEditorValidating(false);
               setActiveOverlay(null);
-              containerRef.current?.focus();
+              containerRef.current?.focus({ preventScroll: true });
             }}
           />
         )}
@@ -5508,7 +5556,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             modal={sparklineModal}
             onClose={() => {
               setSparklineModal(null);
-              containerRef.current?.focus();
+              containerRef.current?.focus({ preventScroll: true });
             }}
           />
         )}
@@ -5537,7 +5585,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             }}
             onClose={() => {
               setShowBatchModal(false);
-              containerRef.current?.focus();
+              containerRef.current?.focus({ preventScroll: true });
             }}
           />
         )}
@@ -5551,7 +5599,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             onConfirm={executeConfirmedDelete}
             onCancel={() => {
               setDeleteConfirmModal(null);
-              containerRef.current?.focus();
+              containerRef.current?.focus({ preventScroll: true });
             }}
           />
         )}
@@ -5570,7 +5618,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             theme={resolvedTheme}
             onClose={() => {
               setActionDropdown(null);
-              containerRef.current?.focus();
+              containerRef.current?.focus({ preventScroll: true });
             }}
           />
         )}
@@ -5586,7 +5634,7 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
             locale={currentLocale}
             onClose={() => {
               setDetailDrawerRow(null);
-              containerRef.current?.focus();
+              containerRef.current?.focus({ preventScroll: true });
             }}
           />
         )}
@@ -5644,34 +5692,70 @@ export const SheetGL = forwardRef<GridApi, SheetGLProps>((props, ref) => {
     }
   }, [props.dateFormat]);
 
-  // 2. DataStore Adaptation
+  // 2. DataStore Adaptation (keep stable LocalDataStore across array updates to preserve search/filter/sort)
+  const localStoreRef = useRef<LocalDataStore | null>(null);
+  const initialArrayRef = useRef<any[] | null>(null);
   const store = useMemo<IDataStore>(() => {
     if (Array.isArray(props.dataSource)) {
-      const initialSummaries: Record<string, SummaryType> = {};
-      props.columns.forEach((c) => {
-        if (c.summaryType) {
-          initialSummaries[c.id] = c.summaryType;
+      if (!localStoreRef.current) {
+        const initialSummaries: Record<string, SummaryType> = {};
+        props.columns.forEach((c) => {
+          if (c.summaryType) {
+            initialSummaries[c.id] = c.summaryType;
+          }
+        });
+        if (props.summaryRow && typeof props.summaryRow === 'object') {
+          if (props.summaryRow.columnSummaryTypes) {
+            Object.assign(initialSummaries, props.summaryRow.columnSummaryTypes);
+          }
+          if (Array.isArray(props.summaryRow.items)) {
+            props.summaryRow.items.forEach((item) => {
+              initialSummaries[item.columnId] = item.summaryType;
+            });
+          }
         }
-      });
-      if (props.summaryRow && typeof props.summaryRow === 'object') {
-        if (props.summaryRow.columnSummaryTypes) {
-          Object.assign(initialSummaries, props.summaryRow.columnSummaryTypes);
+        initialArrayRef.current = props.dataSource;
+        localStoreRef.current = new LocalDataStore({
+          data: props.dataSource,
+          keyField: props.keyField || 'id',
+          batchMode: props.batchEditMode !== false,
+          initialSummaries: Object.keys(initialSummaries).length > 0 ? initialSummaries : undefined,
+        });
+      }
+      return localStoreRef.current;
+    }
+    localStoreRef.current = null;
+    initialArrayRef.current = null;
+    return props.dataSource;
+  }, [Array.isArray(props.dataSource) ? 'local' : props.dataSource]);
+
+  useEffect(() => {
+    if (!Array.isArray(props.dataSource) || !localStoreRef.current) return;
+    if (props.dataSource === initialArrayRef.current) {
+      initialArrayRef.current = null;
+      return;
+    }
+    localStoreRef.current.setData(props.dataSource);
+  }, [props.dataSource]);
+
+  useEffect(() => {
+    if (!localStoreRef.current) return;
+    const optionLabels: Record<string, Record<string, string>> = {};
+    for (const col of props.columns) {
+      if (Array.isArray(col.options) && col.options.length > 0) {
+        const map: Record<string, string> = {};
+        for (const opt of col.options) {
+          if (opt && typeof opt === 'object' && 'value' in opt && 'label' in opt) {
+            map[String(opt.value)] = String(opt.label);
+          }
         }
-        if (Array.isArray(props.summaryRow.items)) {
-          props.summaryRow.items.forEach((item) => {
-            initialSummaries[item.columnId] = item.summaryType;
-          });
+        if (Object.keys(map).length > 0) {
+          optionLabels[col.id] = map;
         }
       }
-      return new LocalDataStore({
-        data: props.dataSource,
-        keyField: props.keyField || 'id',
-        batchMode: props.batchEditMode !== false,
-        initialSummaries: Object.keys(initialSummaries).length > 0 ? initialSummaries : undefined,
-      });
     }
-    return props.dataSource;
-  }, [props.dataSource]);
+    localStoreRef.current.setSearchOptionLabels(optionLabels);
+  }, [props.columns, store]);
 
   useEffect(() => {
     store.setBatchMode?.(props.batchEditMode !== false);
