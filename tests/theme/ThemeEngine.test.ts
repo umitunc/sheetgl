@@ -102,6 +102,49 @@ describe('ThemeEngine', () => {
       expect(dummyEl.style.getPropertyValue('--grid-accent-color')).toBe(appleLight.dom.accentColor);
       expect(dummyEl.style.getPropertyValue('--grid-input-bg')).toBe(appleLight.dom.inputBg);
       expect(dummyEl.style.getPropertyValue('--grid-popover-bg')).toBe(appleLight.dom.popoverBg);
+      expect(dummyEl.style.getPropertyValue('--grid-button-appearance')).toBe('default');
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-bg')).toBe(
+        appleLight.dom.buttonGlassBg
+      );
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-border')).toBe(
+        appleLight.dom.buttonGlassBorder
+      );
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-hover-bg')).toBe(
+        appleLight.dom.buttonGlassHoverBg
+      );
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-shadow')).toBe(
+        appleLight.dom.buttonGlassShadow
+      );
+    });
+
+    it('should expose glass button appearance and custom uxigl glass tokens when active', () => {
+      const dummyEl = document.createElement('div');
+      const glassTheme: IGridThemeTokens = {
+        ...appleDark,
+        dom: {
+          ...appleDark.dom,
+          glassActive: true,
+          buttonAppearance: 'glass',
+          buttonGlassBg: 'rgba(20, 30, 48, 0.52)',
+          buttonGlassBorder: 'rgba(148, 163, 184, 0.28)',
+          buttonGlassHoverBg: 'rgba(30, 41, 59, 0.72)',
+          buttonGlassShadow: '0 6px 18px rgba(0, 0, 0, 0.45)',
+        },
+      };
+
+      ThemeEngine.applyToElement(dummyEl, glassTheme);
+
+      expect(dummyEl.style.getPropertyValue('--grid-button-appearance')).toBe('glass');
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-bg')).toBe('rgba(20, 30, 48, 0.52)');
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-border')).toBe(
+        'rgba(148, 163, 184, 0.28)'
+      );
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-hover-bg')).toBe(
+        'rgba(30, 41, 59, 0.72)'
+      );
+      expect(dummyEl.style.getPropertyValue('--grid-button-glass-shadow')).toBe(
+        '0 6px 18px rgba(0, 0, 0, 0.45)'
+      );
     });
   });
 
