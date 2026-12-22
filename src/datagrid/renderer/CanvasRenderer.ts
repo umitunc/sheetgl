@@ -756,12 +756,64 @@ export class CanvasRenderer {
 
         if (!isLoading) {
           // Draw Empty State Card in center of viewport
-          const cardW = Math.min(440, width - 40);
-          const cardH = 110;
+          const titleText = isTR
+            ? 'Tabloda Görüntülenecek Veri Bulunmuyor (0 Satır)'
+            : 'No Records to Display (0 Rows)';
+          const subtitleText = isTR
+            ? "Yeni kayıt oluşturmak için üstteki '+ Satır Ekle' butonunu veya Sihirbazı kullanın."
+            : "Click '+ Add Row' in the toolbar or use the Studio Wizard to populate records.";
+
+          const titleFont = `700 14px ${theme.fontFamily}`;
+          const subtitleFont = `500 12px ${theme.fontFamily}`;
+          const padX = 28;
+          const padY = 24;
+          const titleLineH = 20;
+          const subtitleLineH = 18;
+          const gapY = 10;
+          const maxCardW = Math.max(120, width - 40);
+
+          const wrapLines = (text: string, maxW: number): string[] => {
+            if (maxW <= 0 || ctx.measureText(text).width <= maxW) {
+              return [text];
+            }
+            const words = text.split(' ');
+            const lines: string[] = [];
+            let current = '';
+            for (const word of words) {
+              const test = current ? `${current} ${word}` : word;
+              if (current && ctx.measureText(test).width > maxW) {
+                lines.push(current);
+                current = word;
+              } else {
+                current = test;
+              }
+            }
+            if (current) lines.push(current);
+            return lines;
+          };
+
+          ctx.save();
+          ctx.font = titleFont;
+          const titleW = ctx.measureText(titleText).width;
+          ctx.font = subtitleFont;
+          const subtitleW = ctx.measureText(subtitleText).width;
+
+          const desiredW = Math.max(440, Math.ceil(Math.max(titleW, subtitleW) + padX * 2));
+          const cardW = Math.min(desiredW, maxCardW);
+          const contentMaxW = Math.max(40, cardW - padX * 2);
+
+          ctx.font = titleFont;
+          const titleLines = wrapLines(titleText, contentMaxW);
+          ctx.font = subtitleFont;
+          const subtitleLines = wrapLines(subtitleText, contentMaxW);
+
+          const cardH = Math.max(
+            110,
+            padY * 2 + titleLines.length * titleLineH + gapY + subtitleLines.length * subtitleLineH
+          );
           const cardX = Math.max(20, (width - cardW) / 2);
           const cardY = Math.max(headerH + 20, headerH + (height - headerH - cardH) / 2);
 
-          ctx.save();
           ctx.fillStyle = theme.isDark ? 'rgba(17, 24, 39, 0.92)' : 'rgba(255, 255, 255, 0.95)';
           ctx.strokeStyle = theme.canvas.headerBorder;
           ctx.lineWidth = 1;
@@ -770,25 +822,28 @@ export class CanvasRenderer {
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = theme.dom.accentColor;
-          ctx.font = `700 14px ${theme.fontFamily}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(
-            isTR ? 'Tabloda Görüntülenecek Veri Bulunmuyor (0 Satır)' : 'No Records to Display (0 Rows)',
-            cardX + cardW / 2,
-            cardY + 38
-          );
+
+          const totalTextH =
+            titleLines.length * titleLineH + gapY + subtitleLines.length * subtitleLineH;
+          let curY = cardY + (cardH - totalTextH) / 2;
+
+          ctx.fillStyle = theme.dom.accentColor;
+          ctx.font = titleFont;
+          for (const line of titleLines) {
+            ctx.fillText(line, cardX + cardW / 2, curY + titleLineH / 2);
+            curY += titleLineH;
+          }
+
+          curY += gapY;
 
           ctx.fillStyle = theme.canvas.rowNumberText;
-          ctx.font = `500 12px ${theme.fontFamily}`;
-          ctx.fillText(
-            isTR
-              ? "Yeni kayıt oluşturmak için üstteki '+ Satır Ekle' butonunu veya Sihirbazı kullanın."
-              : "Click '+ Add Row' in the toolbar or use the Studio Wizard to populate records.",
-            cardX + cardW / 2,
-            cardY + 68
-          );
+          ctx.font = subtitleFont;
+          for (const line of subtitleLines) {
+            ctx.fillText(line, cardX + cardW / 2, curY + subtitleLineH / 2);
+            curY += subtitleLineH;
+          }
           ctx.restore();
         }
       }
