@@ -1,7 +1,9 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { SummaryType } from './group';
 import { BatchChanges, IDataStore } from './store';
+import type { ToolbarAppearance } from '../theme/IGridTheme';
 export type { MasterDetailConfig, RowDetailPanelProps } from '../overlays/RowDetailDrawer';
+export type { ToolbarAppearance } from '../theme/IGridTheme';
 
 export type ColumnId = string;
 
@@ -569,6 +571,13 @@ export interface GridToolbarConfig {
   /** Whether the toolbar is visible (default: true) */
   visible?: boolean;
   /**
+   * Visual surface mode for toolbar controls:
+   * - 'default': Performance mode — fast flat surfaces with zero backdrop-filter cost
+   * - 'glass': Quality mode — translucent glass controls with specular edge and hover depth
+   * When omitted, inherits `theme.dom.buttonAppearance ?? (theme.dom.glassActive ? 'glass' : 'default')`.
+   */
+  appearance?: ToolbarAppearance;
+  /**
    * Controls how action buttons are rendered across the toolbar:
    * - 'icon': Only Google Material Symbols icon
    * - 'icon-text': Google Material Symbols icon + text label (default)
@@ -611,6 +620,10 @@ export interface GridToolbarConfig {
   showExportExcel?: boolean;
   /** Custom toolbar action items with Google Material Symbols icon support */
   customItems?: GridToolbarCustomItem[];
+  /**
+   * Optional render extension hook for wrapping or customizing each rendered custom toolbar item.
+   */
+  renderCustomItem?: (item: GridToolbarCustomItem, defaultNode: ReactNode) => ReactNode;
 }
 
 export interface GridExportContext {
