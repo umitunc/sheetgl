@@ -552,6 +552,10 @@ export interface GridToolbarCustomItem {
   /** Google Material Symbols icon name (from https://fonts.google.com/icons), e.g. 'refresh', 'print', 'upload_file' */
   icon?: string;
   tooltip?: string;
+  /** Optional rich description shown under the tooltip title on hover/focus */
+  tooltipDescription?: string;
+  /** Optional keyboard shortcut badge shown in the rich tooltip */
+  tooltipShortcut?: string;
   position?: 'left' | 'right';
   /** Overrides the toolbar-level buttonDisplayMode for this item */
   displayMode?: ToolbarButtonDisplayMode;

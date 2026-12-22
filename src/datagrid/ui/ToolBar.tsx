@@ -15,6 +15,7 @@ import { SummaryType } from '../types/group';
 import { IGridLocale } from '../i18n/IGridLocale';
 import { SheetGLLogo } from './SheetGLLogo';
 import { MaterialIcon } from './MaterialIcon';
+import { ToolbarCustomItemButton } from './ToolbarCustomItemButton';
 import { SHEETGL_VERSION } from '../version';
 
 import { useOptionalGridState, useOptionalGridActions, defaultPermissions } from '../state';
@@ -248,23 +249,17 @@ export const ToolBar: React.FC<ToolBarProps> = ({
     }
 
     return (
-      <button
+      <ToolbarCustomItemButton
         key={item.id}
-        type="button"
-        disabled={item.disabled}
-        title={item.tooltip || item.label}
-        onClick={item.onClick}
-        style={baseStyle}
-      >
-        {item.icon
-          ? renderBtnContent(
-              item.icon,
-              item.label,
-              itemMode,
-              isPrimary || isSuccess ? '#FFFFFF' : isDanger ? '#FF453A' : undefined
-            )
-          : item.label}
-      </button>
+        item={item}
+        itemMode={itemMode}
+        isPrimary={isPrimary}
+        isDanger={isDanger}
+        isSuccess={isSuccess}
+        baseStyle={baseStyle}
+        isDark={theme.isDark}
+        renderBtnContent={renderBtnContent}
+      />
     );
   };
 
