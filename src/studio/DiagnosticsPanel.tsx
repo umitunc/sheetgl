@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { GridEventLogEntry } from '../datagrid';
+import { MaterialIcon } from '../datagrid/ui/MaterialIcon';
 
 export interface DiagnosticsPanelProps {
   isDark: boolean;
@@ -179,7 +180,7 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
             onClick={() => setShowLatestPayloadCard((v) => !v)}
             style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
           >
-            <span>📦</span>
+            <MaterialIcon name="inventory_2" size={15} color={isDark ? '#E9D5FF' : '#6B21A8'} />
             <span style={{ fontSize: 11.5, fontWeight: 800, color: isDark ? '#E9D5FF' : '#6B21A8' }}>
               {isTR
                 ? 'Save / Batch Gönderilen JSON Payload'
@@ -200,15 +201,21 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
                   fontSize: 10.5,
                   fontWeight: 700,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
                 }}
               >
-                {copiedId === 'latest-save'
-                  ? isTR
-                    ? '✓ Kopyalandı'
-                    : '✓ Copied'
-                  : isTR
-                  ? 'JSON Kopyala'
-                  : 'Copy JSON'}
+                {copiedId === 'latest-save' ? (
+                  <>
+                    <MaterialIcon name="check" size={12} />
+                    <span>{isTR ? 'Kopyalandı' : 'Copied'}</span>
+                  </>
+                ) : isTR ? (
+                  'JSON Kopyala'
+                ) : (
+                  'Copy JSON'
+                )}
               </button>
             )}
             <button
@@ -249,10 +256,13 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
                 {JSON.stringify(lastSavePayload, null, 2)}
               </pre>
             ) : (
-              <div style={{ fontSize: 11, color: mutedText, lineHeight: 1.4 }}>
-                {isTR
-                  ? '💡 Tabloda bir hücre düzenleyip, satır ekleyip veya silip "Toplu Kaydet" butonuna bastığınızda backend API’ye gönderilen tam JSON payload burada görüntülenecektir.'
-                  : '💡 Edit a cell, insert or delete rows and click "Batch Save" to inspect the exact JSON payload sent to the backend API.'}
+              <div style={{ fontSize: 11, color: mutedText, lineHeight: 1.4, display: 'flex', alignItems: 'flex-start', gap: 6 }}>
+                <MaterialIcon name="lightbulb" size={14} color="#F59E0B" style={{ marginTop: 1 }} />
+                <span>
+                  {isTR
+                    ? 'Tabloda bir hücre düzenleyip, satır ekleyip veya silip "Toplu Kaydet" butonuna bastığınızda backend API’ye gönderilen tam JSON payload burada görüntülenecektir.'
+                    : 'Edit a cell, insert or delete rows and click "Batch Save" to inspect the exact JSON payload sent to the backend API.'}
+                </span>
               </div>
             )}
           </>
@@ -273,8 +283,9 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
         }}
       >
         <div>
-          <div style={{ fontSize: 11.5, fontWeight: 750, color: isDark ? '#E2E8F0' : '#0F172A' }}>
-            🚀 {isTR ? 'Performans Stres Testi' : 'Performance Stress Benchmark'}
+          <div style={{ fontSize: 11.5, fontWeight: 750, color: isDark ? '#E2E8F0' : '#0F172A', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <MaterialIcon name="rocket_launch" size={14} color="#38BDF8" />
+            <span>{isTR ? 'Performans Stres Testi' : 'Performance Stress Benchmark'}</span>
           </div>
           <div style={{ fontSize: 10.5, color: mutedText }}>
             {isTR ? '100.000 satır yükleyip yüksek veri performansını test edin' : 'Load 100,000 rows & test large dataset performance'}
@@ -310,8 +321,9 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
         }}
       >
         <div>
-          <div style={{ fontWeight: 800, fontSize: 12 }}>
-            ⚡ {isTR ? 'Canlı Olay & Payload Konsolu' : 'Live Event & Payload Console'} ({eventLogs.length})
+          <div style={{ fontWeight: 800, fontSize: 12, display: 'flex', alignItems: 'center', gap: 5 }}>
+            <MaterialIcon name="bolt" size={15} color="#F59E0B" />
+            <span>{isTR ? 'Canlı Olay & Payload Konsolu' : 'Live Event & Payload Console'} ({eventLogs.length})</span>
           </div>
           <div style={{ fontSize: 10.5, color: mutedText }}>
             {isTR
@@ -434,15 +446,21 @@ export const DiagnosticsPanel: React.FC<DiagnosticsPanelProps> = ({
                           fontSize: 10,
                           fontWeight: 600,
                           cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 3,
                         }}
                       >
-                        {copiedId === log.id
-                          ? isTR
-                            ? '✓ Kopyalandı'
-                            : '✓ Copied'
-                          : isTR
-                          ? 'Kopyala'
-                          : 'Copy'}
+                        {copiedId === log.id ? (
+                          <>
+                            <MaterialIcon name="check" size={11} />
+                            <span>{isTR ? 'Kopyalandı' : 'Copied'}</span>
+                          </>
+                        ) : isTR ? (
+                          'Kopyala'
+                        ) : (
+                          'Copy'
+                        )}
                       </button>
                     </div>
                     {isExpanded && (

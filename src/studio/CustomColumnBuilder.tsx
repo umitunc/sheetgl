@@ -6,6 +6,7 @@ import {
   ColumnType,
   SelectOption,
 } from '../datagrid';
+import { MaterialIcon } from '../datagrid/ui/MaterialIcon';
 
 export interface CustomColumnDefinitionMeta {
   columnDef: ColumnDef;
@@ -241,7 +242,7 @@ export const CustomColumnBuilder: React.FC<CustomColumnBuilderProps> = ({
         onClick={() => setExpanded((v) => !v)}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span>✨</span>
+          <MaterialIcon name="auto_awesome" size={15} color={isDark ? '#DDD6FE' : '#6D28D9'} />
           <span style={{ fontWeight: 800, fontSize: 12, color: isDark ? '#DDD6FE' : '#6D28D9' }}>
             {isTR ? 'Özel Sütun Ekle (Custom Column Builder)' : 'Add Custom Column Builder'}
           </span>

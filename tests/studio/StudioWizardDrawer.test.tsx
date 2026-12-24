@@ -85,7 +85,7 @@ describe('StudioWizardDrawer Modular Architecture & Interactions', () => {
     expect(getState().datasetFillMode).toBe('empty');
     expect(getState().rowCount).toBe(0);
 
-    fireEvent.click(screen.getByText('🧰 Toolbar'));
+    fireEvent.click(screen.getByText('Toolbar'));
     expect(onTabChange).toHaveBeenCalledWith('toolbar');
 
     fireEvent.click(screen.getByLabelText('Close Studio Wizard'));

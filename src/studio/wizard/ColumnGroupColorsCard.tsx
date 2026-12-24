@@ -1,5 +1,6 @@
 import React from 'react';
 import { COLUMN_COLOR_PRESET_LIST, ColumnColorPreset } from '../../datagrid';
+import { MaterialIcon } from '../../datagrid/ui/MaterialIcon';
 import { StudioWizardState } from '../types';
 import { WizardPalette } from './wizardTheme';
 
@@ -42,8 +43,9 @@ export const ColumnGroupColorsCard: React.FC<ColumnGroupColorsCardProps> = ({
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontWeight: 800, fontSize: 12, color: isDark ? '#7DD3FC' : '#0369A1' }}>
-          🎨 {isTR ? 'Sütun Grupları & Tema Uyumlu Renkler' : 'Column Groups & Theme Colors'}
+        <span style={{ fontWeight: 800, fontSize: 12, color: isDark ? '#7DD3FC' : '#0369A1', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <MaterialIcon name="palette" size={15} color={isDark ? '#7DD3FC' : '#0369A1'} />
+          <span>{isTR ? 'Sütun Grupları & Tema Uyumlu Renkler' : 'Column Groups & Theme Colors'}</span>
         </span>
         <span
           style={{
@@ -53,9 +55,13 @@ export const ColumnGroupColorsCard: React.FC<ColumnGroupColorsCardProps> = ({
             borderRadius: 999,
             backgroundColor: isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(2, 132, 199, 0.12)',
             color: '#38BDF8',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
           }}
         >
-          {isDark ? '🌙 Dark Palette' : '☀️ Light Palette'}
+          <MaterialIcon name={isDark ? 'dark_mode' : 'light_mode'} size={12} />
+          <span>{isDark ? 'Dark Palette' : 'Light Palette'}</span>
         </span>
       </div>
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { RowSelectionMode } from '../../datagrid';
+import { MaterialIcon } from '../../datagrid/ui/MaterialIcon';
 import { DatasetFillMode, StudioWizardState } from '../types';
 import { WizardPalette } from './wizardTheme';
 
@@ -26,48 +27,61 @@ export const DataSelectionTab: React.FC<DataSelectionTabProps> = ({
 }) => {
   const { cardBg, subtleBorder, textCol, mutedText } = palette;
 
-  const fillOptions: Array<{ id: DatasetFillMode; title: string; desc: string }> = [
+  const fillOptions: Array<{ id: DatasetFillMode; icon: string; iconColor: string; filled?: boolean; title: string; desc: string }> = [
     {
       id: 'populated',
-      title: isTR ? '🟢 Tam Dolu Veri Seti (Populated)' : '🟢 Fully Populated Dataset',
+      icon: 'circle',
+      iconColor: '#10B981',
+      filled: true,
+      title: isTR ? 'Tam Dolu Veri Seti (Populated)' : 'Fully Populated Dataset',
       desc: isTR
         ? 'Tüm hücreler zengin kurumsal ve finansal verilerle doldurulur.'
         : 'All cells are populated with realistic enterprise & financial records.',
     },
     {
       id: 'sparse',
-      title: isTR ? '🟡 Kısmen Boş / Seyrek Veri (Sparse Nulls)' : '🟡 Partially Empty / Sparse Dataset',
+      icon: 'contrast',
+      iconColor: '#F59E0B',
+      title: isTR ? 'Kısmen Boş / Seyrek Veri (Sparse Nulls)' : 'Partially Empty / Sparse Dataset',
       desc: isTR
         ? 'Hücrelerin ~%35’i boş (null) bırakılır; boş filtre ve validasyon testi için.'
         : '~35% of cells are left empty/null to test blank filtering & validation.',
     },
     {
       id: 'empty',
-      title: isTR ? '⚪ Tamamen Boş Tablo (Empty DataGrid - 0 Satır)' : '⚪ Completely Empty Table (0 Rows)',
+      icon: 'radio_button_unchecked',
+      iconColor: mutedText,
+      title: isTR ? 'Tamamen Boş Tablo (Empty DataGrid - 0 Satır)' : 'Completely Empty Table (0 Rows)',
       desc: isTR
         ? '0 satırlı boş bir DataGrid tablosu oluşturur; sıfırdan satır eklemeyi test edin.'
         : 'Renders an empty DataGrid with 0 rows to test empty state & row insertion.',
     },
   ];
 
-  const selectionOptions: Array<{ mode: RowSelectionMode; title: string; desc: string }> = [
+  const selectionOptions: Array<{ mode: RowSelectionMode; icon: string; iconColor: string; title: string; desc: string }> = [
     {
       mode: 'multiple',
-      title: isTR ? '☑️ Çoklu Seçim (Multiple Choice - Checkbox)' : '☑️ Multiple Choice (Checkbox)',
+      icon: 'check_box',
+      iconColor: '#8B5CF6',
+      title: isTR ? 'Çoklu Seçim (Multiple Choice - Checkbox)' : 'Multiple Choice (Checkbox)',
       desc: isTR
         ? 'Sol sütuna onay kutuları ve Tümünü Seç başlığı ekler. Çoklu satır silmeyi destekler.'
         : 'Adds row checkboxes & Select-All header. Enables multi-row batch deletion.',
     },
     {
       mode: 'single',
-      title: isTR ? '🔘 Tekli Seçim (Single Choice - Radio)' : '🔘 Single Choice (Radio Button)',
+      icon: 'radio_button_checked',
+      iconColor: '#38BDF8',
+      title: isTR ? 'Tekli Seçim (Single Choice - Radio)' : 'Single Choice (Radio Button)',
       desc: isTR
         ? 'Sol sütuna radyo butonu ekler; aynı anda yalnızca 1 satır seçilebilir.'
         : 'Adds radio buttons; only a single row can be selected at a time.',
     },
     {
       mode: 'none',
-      title: isTR ? '⬜ Satır Seçim Sütunu Yok (Standart Hücre Aralığı)' : '⬜ No Row Selection Column',
+      icon: 'check_box_outline_blank',
+      iconColor: mutedText,
+      title: isTR ? 'Satır Seçim Sütunu Yok (Standart Hücre Aralığı)' : 'No Row Selection Column',
       desc: isTR
         ? 'Sol seçim sütununu gizler, yalnızca Excel tipi hücre aralığı seçimi çalışır.'
         : 'Hides the selection column; uses standard spreadsheet cell range selection.',
@@ -99,7 +113,10 @@ export const DataSelectionTab: React.FC<DataSelectionTabProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <div style={{ fontWeight: 750, fontSize: 11.5 }}>{opt.title}</div>
+                <div style={{ fontWeight: 750, fontSize: 11.5, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <MaterialIcon name={opt.icon} size={15} filled={opt.filled} color={opt.iconColor} />
+                  <span>{opt.title}</span>
+                </div>
                 <div style={{ fontSize: 10.5, color: mutedText, marginTop: 2 }}>{opt.desc}</div>
               </button>
             );
@@ -192,7 +209,10 @@ export const DataSelectionTab: React.FC<DataSelectionTabProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <div style={{ fontWeight: 750, fontSize: 11.5 }}>{item.title}</div>
+                <div style={{ fontWeight: 750, fontSize: 11.5, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <MaterialIcon name={item.icon} size={15} color={item.iconColor} />
+                  <span>{item.title}</span>
+                </div>
                 <div style={{ fontSize: 10.5, color: mutedText, marginTop: 2 }}>{item.desc}</div>
               </button>
             );

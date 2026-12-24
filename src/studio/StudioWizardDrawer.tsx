@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ColumnDef, GridEventLogEntry } from '../datagrid';
+import { MaterialIcon } from '../datagrid/ui/MaterialIcon';
 import {
   COLUMN_PRESETS,
   ColumnPresetId,
@@ -125,11 +126,11 @@ export const StudioWizardDrawer: React.FC<StudioWizardDrawerProps> = ({
     onChange((prev) => applyToolbarProfileState(prev, profile));
   };
 
-  const tabs: Array<{ id: StudioWizardTab; label: string }> = [
-    { id: 'data', label: isTR ? '📊 Veri & Seçim' : '📊 Data & Select' },
-    { id: 'columns', label: isTR ? `🧱 Sütun (${state.enabledColumnIds.length})` : `🧱 Cols (${state.enabledColumnIds.length})` },
-    { id: 'toolbar', label: '🧰 Toolbar' },
-    { id: 'diagnostics', label: isTR ? '⚡ Diagnostik' : '⚡ Diagnostics' },
+  const tabs: Array<{ id: StudioWizardTab; icon: string; label: string }> = [
+    { id: 'data', icon: 'bar_chart', label: isTR ? 'Veri & Seçim' : 'Data & Select' },
+    { id: 'columns', icon: 'view_column', label: isTR ? `Sütun (${state.enabledColumnIds.length})` : `Cols (${state.enabledColumnIds.length})` },
+    { id: 'toolbar', icon: 'handyman', label: 'Toolbar' },
+    { id: 'diagnostics', icon: 'bolt', label: isTR ? 'Diagnostik' : 'Diagnostics' },
   ];
 
   return (
@@ -162,7 +163,7 @@ export const StudioWizardDrawer: React.FC<StudioWizardDrawerProps> = ({
         <div style={{ padding: '12px 14px', borderBottom: `1px solid ${borderCol}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <div>
             <div style={{ fontWeight: 800, fontSize: 13.5, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span>🪄</span>
+              <MaterialIcon name="auto_fix_high" size={16} color="#A78BFA" />
               <span>{isTR ? 'Stüdyo Sihirbazı & Diagnostik Çekmecesi' : 'Studio Wizard & Diagnostics'}</span>
             </div>
             <div style={{ fontSize: 11, color: mutedText, marginTop: 2 }}>
@@ -182,9 +183,9 @@ export const StudioWizardDrawer: React.FC<StudioWizardDrawerProps> = ({
               type="button"
               aria-label={isTR ? 'Sihirbazı Kapat' : 'Close Studio Wizard'}
               onClick={onClose}
-              style={{ width: 26, height: 26, borderRadius: 6, border: `1px solid ${subtleBorder}`, backgroundColor: 'transparent', color: textCol, cursor: 'pointer', fontWeight: 800, fontSize: 12 }}
+              style={{ width: 26, height: 26, borderRadius: 6, border: `1px solid ${subtleBorder}`, backgroundColor: 'transparent', color: textCol, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
             >
-              ✕
+              <MaterialIcon name="close" size={15} />
             </button>
           </div>
         </div>
@@ -207,12 +208,16 @@ export const StudioWizardDrawer: React.FC<StudioWizardDrawerProps> = ({
                   fontSize: 11,
                   fontWeight: active ? 800 : 650,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 4,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
-                  textOverflow: 'ellipsis',
                 }}
               >
-                {tab.label}
+                <MaterialIcon name={tab.icon} size={13} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{tab.label}</span>
               </button>
             );
           })}

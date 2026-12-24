@@ -164,7 +164,7 @@ export const ColumnsSettingsTab: React.FC<ColumnsSettingsTabProps> = ({
                   <option value="">{isTR ? 'Oto Renk' : 'Auto'}</option>
                   {COLUMN_COLOR_PRESET_LIST.map((p) => (
                     <option key={p.id} value={p.id}>
-                      🎨 {isTR ? p.labelTR : p.labelEN}
+                      {isTR ? p.labelTR : p.labelEN}
                     </option>
                   ))}
                 </select>
