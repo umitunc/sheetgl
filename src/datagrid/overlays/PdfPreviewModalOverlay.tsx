@@ -4,6 +4,7 @@ import { IGridThemeTokens } from '../theme/IGridTheme';
 import { ThemeEngine } from '../theme/ThemeEngine';
 import { IGridLocale } from '../i18n/IGridLocale';
 import { LocaleEngine } from '../i18n/LocaleEngine';
+import { MaterialIcon } from '../ui/MaterialIcon';
 
 import { useOptionalGridState } from '../state';
 
@@ -191,7 +192,7 @@ export const PdfPreviewModalOverlay: React.FC<PdfPreviewModalOverlayProps> = ({
               }}
               title={isTR ? 'Kapat (Esc)' : 'Close (Esc)'}
             >
-              ✕
+              <MaterialIcon name="close" size={18} />
             </button>
           </div>
         </div>

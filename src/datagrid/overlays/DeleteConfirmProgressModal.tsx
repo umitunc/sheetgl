@@ -236,10 +236,14 @@ export const DeleteConfirmProgressModal: React.FC<DeleteConfirmProgressModalProp
                     lineHeight: 1.4,
                   }}
                 >
-                  ℹ️{' '}
-                  {isTR
-                    ? 'Toplu Düzenleme (Batch) modu aktif olduğu için silinen satırları "Toplu Kaydet" öncesinde Değişiklik Özeti penceresinden geri alabilirsiniz.'
-                    : 'Batch mode is active: you can still restore deleted rows before committing Batch Save.'}
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <MaterialIcon name="info" size={14} color="#38BDF8" />
+                    <span>
+                      {isTR
+                        ? 'Toplu Düzenleme (Batch) modu aktif olduğu için silinen satırları "Toplu Kaydet" öncesinde Değişiklik Özeti penceresinden geri alabilirsiniz.'
+                        : 'Batch mode is active: you can still restore deleted rows before committing Batch Save.'}
+                    </span>
+                  </span>
                 </div>
               )}
             </>

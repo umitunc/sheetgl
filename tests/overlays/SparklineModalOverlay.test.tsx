@@ -51,8 +51,8 @@ describe('SparklineModalOverlay Component', () => {
     const props = createProps({ onClose });
     const { container } = render(<SparklineModalOverlay {...props} />);
 
-    // 1. Close button (✕)
-    const closeBtn = screen.getByRole('button', { name: '✕' });
+    // 1. Close button
+    const closeBtn = screen.getByRole('button', { name: /close/i });
     fireEvent.click(closeBtn);
     expect(onClose).toHaveBeenCalledTimes(1);
 

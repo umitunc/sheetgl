@@ -4,6 +4,7 @@ import { IGridThemeTokens } from '../theme/IGridTheme';
 import { ThemeEngine } from '../theme/ThemeEngine';
 import { IGridLocale } from '../i18n/IGridLocale';
 import { LocaleEngine } from '../i18n/LocaleEngine';
+import { MaterialIcon } from '../ui/MaterialIcon';
 
 import { useOptionalGridState } from '../state';
 
@@ -144,6 +145,9 @@ export const SparklineModalOverlay: React.FC<SparklineModalOverlayProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
                   padding: '3px 8px',
                   borderRadius: 6,
                   backgroundColor: 'rgba(56, 189, 248, 0.16)',
@@ -152,7 +156,8 @@ export const SparklineModalOverlay: React.FC<SparklineModalOverlayProps> = ({
                   fontWeight: 800,
                 }}
               >
-                📈 {modal.column.title}
+                <MaterialIcon name="trending_up" size={13} color="#38BDF8" />
+                {modal.column.title}
               </span>
               <span style={{ fontSize: 16, fontWeight: 800 }}>{rowTitle}</span>
             </div>
@@ -175,6 +180,9 @@ export const SparklineModalOverlay: React.FC<SparklineModalOverlayProps> = ({
                 type="button"
                 onClick={() => setChartType('area')}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
                   padding: '4px 10px',
                   fontSize: 11,
                   fontWeight: 700,
@@ -195,12 +203,16 @@ export const SparklineModalOverlay: React.FC<SparklineModalOverlayProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                {isTR ? '📈 Çizgi / Alan' : '📈 Area Line'}
+                <MaterialIcon name="show_chart" size={13} />
+                {isTR ? 'Çizgi / Alan' : 'Area Line'}
               </button>
               <button
                 type="button"
                 onClick={() => setChartType('bar')}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
                   padding: '4px 10px',
                   fontSize: 11,
                   fontWeight: 700,
@@ -221,16 +233,22 @@ export const SparklineModalOverlay: React.FC<SparklineModalOverlayProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                {isTR ? '📊 Sütun' : '📊 Bar Chart'}
+                <MaterialIcon name="bar_chart" size={13} />
+                {isTR ? 'Sütun' : 'Bar Chart'}
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
+              aria-label={isTR ? 'Kapat' : 'Close'}
+              title={isTR ? 'Kapat (Esc)' : 'Close (Esc)'}
               style={{
                 width: 30,
                 height: 30,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 borderRadius: 8,
                 border: `1px solid ${theme.isDark ? '#334155' : '#CBD5E1'}`,
                 backgroundColor: 'transparent',
@@ -239,7 +257,7 @@ export const SparklineModalOverlay: React.FC<SparklineModalOverlayProps> = ({
                 cursor: 'pointer',
               }}
             >
-              ✕
+              <MaterialIcon name="close" size={16} />
             </button>
           </div>
         </div>
