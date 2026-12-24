@@ -935,9 +935,9 @@ export function App() {
     const customDefs = customColumns.map((m) =>
       m.columnDef.type === 'action' && !m.columnDef.onActionClick
         ? {
-            ...m.columnDef,
-            onActionClick: (row: any) => setSelectedRecordModal(row),
-          }
+          ...m.columnDef,
+          onActionClick: (row: any) => setSelectedRecordModal(row),
+        }
         : m.columnDef
     );
     return [...columns, ...customDefs];
@@ -1164,8 +1164,8 @@ export function App() {
                       ? '#DDD6FE'
                       : '#6D28D9'
                     : isDark
-                    ? '#E2E8F0'
-                    : '#1E293B',
+                      ? '#E2E8F0'
+                      : '#1E293B',
                 fontSize: 11.5,
                 fontWeight: 800,
                 cursor: 'pointer',
@@ -1182,8 +1182,8 @@ export function App() {
                     ? `Sihirbaz (${activeStudioColumns.length})`
                     : `Wizard (${activeStudioColumns.length})`
                   : isTR
-                  ? `Sihirbaz (${wizardState.rowCount.toLocaleString()} Satır · ${activeStudioColumns.length} Sütun)`
-                  : `Wizard (${wizardState.rowCount.toLocaleString()} Rows · ${activeStudioColumns.length} Cols)`}
+                    ? `Sihirbaz (${wizardState.rowCount.toLocaleString()} Satır · ${activeStudioColumns.length} Sütun)`
+                    : `Wizard (${wizardState.rowCount.toLocaleString()} Rows · ${activeStudioColumns.length} Cols)`}
               </span>
             </button>
 
@@ -1212,8 +1212,8 @@ export function App() {
                   wizardOpen && wizardTab === 'diagnostics'
                     ? '#38BDF8'
                     : isDark
-                    ? '#E2E8F0'
-                    : '#1E293B',
+                      ? '#E2E8F0'
+                      : '#1E293B',
                 fontSize: 11,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -1388,8 +1388,8 @@ export function App() {
                       deletedRowsSnapshot: (e.changes.deletedRowsData || []).slice(0, 40),
                       ...(total > 200
                         ? {
-                            _truncatedPreview: `Showing sample slice of ${total.toLocaleString()} total operations for fast UI rendering`,
-                          }
+                          _truncatedPreview: `Showing sample slice of ${total.toLocaleString()} total operations for fast UI rendering`,
+                        }
                         : {}),
                     },
                   };
@@ -1427,8 +1427,8 @@ export function App() {
                       deletedRowsSnapshot: (e.changes.deletedRowsData || []).slice(0, 40),
                       ...(total > 200
                         ? {
-                            _truncatedPreview: `Showing sample slice of ${total.toLocaleString()} total operations for fast UI rendering`,
-                          }
+                          _truncatedPreview: `Showing sample slice of ${total.toLocaleString()} total operations for fast UI rendering`,
+                        }
                         : {}),
                     },
                   };
