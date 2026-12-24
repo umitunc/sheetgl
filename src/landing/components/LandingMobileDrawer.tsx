@@ -1,6 +1,8 @@
 import React from 'react';
+import { MaterialIcon } from '../../datagrid/ui/MaterialIcon';
 import { GITHUB_REPO_URL } from '../theme';
 import { LandingColors } from '../types';
+import { GitHubIcon } from './GitHubIcon';
 
 export interface LandingMobileDrawerProps {
   isDark: boolean;
@@ -29,13 +31,16 @@ export const LandingMobileDrawer: React.FC<LandingMobileDrawerProps> = ({
     fontSize: 14,
     fontWeight: 600,
     cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
   };
 
   const items = [
-    { label: `⚡ ${isTR ? 'Özellikler' : 'Features'}`, action: () => onScrollToSection('features') },
-    { label: `📐 ${isTR ? 'Canlı Tablo Önizleme' : 'Live Grid Preview'}`, action: () => onScrollToSection('preview') },
-    { label: `📚 ${isTR ? 'Dokümantasyon (/documentation)' : 'Documentation (/documentation)'}`, action: onOpenDocs },
-    { label: `❓ ${isTR ? 'Sıkça Sorulan Sorular' : 'FAQ'}`, action: () => onScrollToSection('faq') },
+    { icon: 'bolt', label: isTR ? 'Özellikler' : 'Features', action: () => onScrollToSection('features') },
+    { icon: 'grid_on', label: isTR ? 'Canlı Tablo Önizleme' : 'Live Grid Preview', action: () => onScrollToSection('preview') },
+    { icon: 'menu_book', label: isTR ? 'Dokümantasyon (/documentation)' : 'Documentation (/documentation)', action: onOpenDocs },
+    { icon: 'help', label: isTR ? 'Sıkça Sorulan Sorular' : 'FAQ', action: () => onScrollToSection('faq') },
   ];
 
   return (
@@ -59,16 +64,18 @@ export const LandingMobileDrawer: React.FC<LandingMobileDrawerProps> = ({
           }}
           style={drawerBtnStyle}
         >
-          {item.label}
+          <MaterialIcon name={item.icon} size={17} />
+          <span>{item.label}</span>
         </button>
       ))}
       <a
         href={GITHUB_REPO_URL}
         target="_blank"
         rel="noopener noreferrer"
-        style={{ ...drawerBtnStyle, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8 }}
+        style={{ ...drawerBtnStyle, textDecoration: 'none' }}
       >
-        <span>🐙 GitHub (umitunc/sheetgl)</span>
+        <GitHubIcon size={16} />
+        <span>GitHub (umitunc/sheetgl)</span>
       </a>
     </div>
   );

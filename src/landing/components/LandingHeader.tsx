@@ -1,5 +1,6 @@
 import React from 'react';
 import { SheetGLLogo, SHEETGL_VERSION } from '../../datagrid';
+import { MaterialIcon } from '../../datagrid/ui/MaterialIcon';
 import { GITHUB_REPO_URL } from '../theme';
 import { LandingColors, LandingLang } from '../types';
 import { GitHubIcon } from './GitHubIcon';
@@ -204,7 +205,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
               transition: 'transform 0.15s ease',
             }}
           >
-            {isDark ? '☀️' : '🌙'}
+            <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={isMobile ? 16 : 18} color={isDark ? '#FBBF24' : '#6B21A8'} />
           </button>
 
           <button
@@ -253,7 +254,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {mobileMenuOpen ? '✕' : '☰'}
+              <MaterialIcon name={mobileMenuOpen ? 'close' : 'menu'} size={18} />
             </button>
           )}
         </div>
