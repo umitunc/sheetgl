@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { SheetGL, ColumnDef, ColumnGroupDef, GridApi, GridEventLogEntry, LocaleEngine, SHEETGL_VERSION } from './datagrid';
+import { MaterialIcon } from './datagrid/ui/MaterialIcon';
 import { DocsPortal } from './DocsPortal';
 import { LandingPage } from './LandingPage';
 import { AppView, RouteState, parseLocationPath, buildRoutePath, syncSeoMeta } from './router';
@@ -1106,7 +1107,8 @@ export function App() {
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>🏠 {isMobile ? (isTR ? 'Ana Sayfa' : 'Home') : isTR ? 'Ana Sayfa (/)' : 'Home (/)'}</span>
+              <MaterialIcon name="home" size={14} />
+              <span>{isMobile ? (isTR ? 'Ana Sayfa' : 'Home') : isTR ? 'Ana Sayfa (/)' : 'Home (/)'}</span>
             </button>
 
             {/* Go to Documentation */}
@@ -1122,10 +1124,14 @@ export function App() {
                 fontWeight: 650,
                 fontSize: 11.5,
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
                 whiteSpace: 'nowrap',
               }}
             >
-              📚 {isTR ? 'Doküman' : 'Docs'}
+              <MaterialIcon name="menu_book" size={14} />
+              <span>{isTR ? 'Doküman' : 'Docs'}</span>
             </button>
           </div>
 
@@ -1169,7 +1175,7 @@ export function App() {
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>🪄</span>
+              <MaterialIcon name="auto_fix_high" size={14} />
               <span>
                 {isMobile
                   ? isTR
@@ -1211,11 +1217,15 @@ export function App() {
                 fontSize: 11,
                 fontWeight: 700,
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
                 whiteSpace: 'nowrap',
               }}
               title={isTR ? 'Canlı FPS, Bellek ve Olay Konsolu' : 'Live FPS, Memory & Event Console'}
             >
-              ⚡ {isMobile ? `(${eventLogs.length})` : `${isTR ? 'Diagnostik' : 'Diagnostics'} (${eventLogs.length})`}
+              <MaterialIcon name="bolt" size={14} color={wizardOpen && wizardTab === 'diagnostics' ? '#38BDF8' : '#F59E0B'} />
+              <span>{isMobile ? `(${eventLogs.length})` : `${isTR ? 'Diagnostik' : 'Diagnostics'} (${eventLogs.length})`}</span>
             </button>
 
             {/* Language Switcher */}
@@ -1245,13 +1255,16 @@ export function App() {
                 borderRadius: 6,
                 border: `1px solid ${isDark ? '#334155' : '#CBD5E1'}`,
                 backgroundColor: 'transparent',
-                color: isDark ? '#FBBF24' : '#0F172A',
+                color: isDark ? '#FBBF24' : '#6B21A8',
                 fontSize: 11,
                 fontWeight: 700,
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              {isDark ? '🌙' : '☀️'}
+              <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={15} color={isDark ? '#FBBF24' : '#6B21A8'} />
             </button>
           </div>
         </header>
@@ -1521,8 +1534,9 @@ export function App() {
                   borderBottom: `1px solid ${isDark ? '#1F2937' : '#E2E8F0'}`,
                 }}
               >
-                <span style={{ fontWeight: 800, fontSize: 15 }}>
-                  📋 {isTR ? 'Kayıt Detayı' : 'Record Inspector'} (#{selectedRecordModal.id})
+                <span style={{ fontWeight: 800, fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <MaterialIcon name="assignment" size={17} />
+                  <span>{isTR ? 'Kayıt Detayı' : 'Record Inspector'} (#{selectedRecordModal.id})</span>
                 </span>
                 <button
                   type="button"
@@ -1532,10 +1546,12 @@ export function App() {
                     background: 'transparent',
                     color: '#94A3B8',
                     cursor: 'pointer',
-                    fontSize: 16,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  ✕
+                  <MaterialIcon name="close" size={17} />
                 </button>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', rowGap: 8, fontSize: 13 }}>
