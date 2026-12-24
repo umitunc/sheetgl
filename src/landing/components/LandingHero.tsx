@@ -32,16 +32,44 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   onOpenStudio,
   onOpenDocs,
 }) => {
+  const gridLineColor = isDark ? 'rgba(148, 163, 184, 0.11)' : 'rgba(79, 70, 229, 0.085)';
+  const heroMask =
+    'radial-gradient(ellipse 82% 68% at 50% 20%, #000 30%, rgba(0, 0, 0, 0.5) 62%, transparent 100%)';
+
   return (
     <section
       style={{
-        maxWidth: 1260,
-        margin: '0 auto',
-        padding: isMobile ? '28px 14px 24px' : '44px 24px 32px',
-        textAlign: 'center',
+        width: '100%',
         position: 'relative',
+        overflow: 'hidden',
       }}
     >
+      {/* Hero Grid Pattern Backdrop (Dark & Light Adaptive) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 0,
+          backgroundImage: `linear-gradient(to right, ${gridLineColor} 1px, transparent 1px), linear-gradient(to bottom, ${gridLineColor} 1px, transparent 1px)`,
+          backgroundSize: isMobile ? '32px 32px' : '44px 44px',
+          backgroundPosition: 'top center',
+          maskImage: heroMask,
+          WebkitMaskImage: heroMask,
+        }}
+      />
+
+      <div
+        style={{
+          maxWidth: 1260,
+          margin: '0 auto',
+          padding: isMobile ? '28px 14px 24px' : '44px 24px 32px',
+          textAlign: 'center',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
       {/* Hero Emblem */}
       <div
         style={{
@@ -242,6 +270,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           locale={lang}
           batchEditMode={true}
         />
+      </div>
       </div>
     </section>
   );
