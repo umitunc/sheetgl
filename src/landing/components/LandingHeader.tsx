@@ -63,9 +63,9 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
         zIndex: 500,
         width: '100%',
         backgroundColor: colors.navBg,
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: `1px solid ${colors.border}`,
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        borderBottom: 'none',
         userSelect: 'none',
       }}
     >

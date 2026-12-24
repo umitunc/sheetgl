@@ -5,7 +5,7 @@ export const GITHUB_REPO_URL = 'https://github.com/umitunc/sheetgl';
 export function getLandingColors(isDark: boolean): LandingColors {
   return {
     bg: isDark ? '#06070B' : '#FAF9FE',
-    navBg: isDark ? 'rgba(6, 7, 11, 0.78)' : 'rgba(250, 249, 254, 0.85)',
+    navBg: 'transparent',
     card: isDark ? 'rgba(18, 14, 33, 0.72)' : '#FFFFFF',
     cardBorder: isDark ? 'rgba(134, 59, 255, 0.22)' : 'rgba(134, 59, 255, 0.14)',
     border: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.08)',

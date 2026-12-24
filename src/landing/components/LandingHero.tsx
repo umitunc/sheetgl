@@ -42,6 +42,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         width: '100%',
         position: 'relative',
         overflow: 'hidden',
+        marginTop: isMobile ? -60 : -68,
       }}
     >
       {/* Hero Grid Pattern Backdrop (Dark & Light Adaptive) */}
@@ -64,7 +65,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         style={{
           maxWidth: 1260,
           margin: '0 auto',
-          padding: isMobile ? '28px 14px 24px' : '44px 24px 32px',
+          padding: isMobile ? '88px 14px 24px' : '112px 24px 32px',
           textAlign: 'center',
           position: 'relative',
           zIndex: 1,
