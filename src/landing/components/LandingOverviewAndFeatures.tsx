@@ -1,4 +1,5 @@
 import React from 'react';
+import { MaterialIcon } from '../../datagrid/ui/MaterialIcon';
 import { getLandingFeatures, getLandingStats } from '../data/landingContent';
 import { LandingColors } from '../types';
 
@@ -154,7 +155,7 @@ export const LandingOverviewAndFeatures: React.FC<LandingOverviewAndFeaturesProp
                   border: `1px solid ${colors.cardBorder}`,
                 }}
               >
-                {f.icon}
+                <MaterialIcon name={f.icon} size={22} color={isDark ? '#C084FC' : '#7C3AED'} />
               </div>
               <h3 style={{ fontWeight: 800, fontSize: 16.5, marginTop: 0, marginBottom: 8, color: colors.text }}>
                 {f.title}

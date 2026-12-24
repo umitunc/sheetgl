@@ -74,32 +74,32 @@ export function getLandingFeatures(isTR: boolean): LandingFeature[] {
   if (isTR) {
     return [
       {
-        icon: '⚡',
+        icon: 'bolt',
         title: 'Yüksek Performanslı HTML5 Canvas Motoru',
         desc: '10.000+ satır ve onlarca sütunu sıfır DOM şişkinliği ile akıcı şekilde çizer. Sağ yan kaydırma göstergesi ve otomatik kenar kaydırma (edge auto-scroll) içerir.',
       },
       {
-        icon: '📐',
+        icon: 'grid_on',
         title: 'Tam Microsoft Excel Deneyimi',
         desc: 'Sağ alt Fill Handle sürükleme, hücre sağ yanı (+) çoğaltma butonu, Ctrl+D / Ctrl+R, sağ tık menüsü ile satır çoğaltma ve Excel TSV Kopyala/Yapıştır.',
       },
       {
-        icon: '🔄',
+        icon: 'sync',
         title: 'Yaşam Döngüsü Olayları & Backend Senkronizasyonu',
         desc: 'Bir sütun güncellendiğinde (ör. Şehir, Sektör veya Bakiye) ilişkili diğer sütunları doğrudan backend API’den çekerek satırı canlı senkronize eder.',
       },
       {
-        icon: '🔒',
+        icon: 'lock',
         title: '3 Katmanlı Yetkilendirme (Permissions)',
         desc: 'Tablo, sütun ve satır bazlı write / readonly / read izinleri, koşullu düzenleme (canEdit) ve veri doğrulama (validator) kuralları.',
       },
       {
-        icon: '💾',
+        icon: 'save',
         title: 'Batch Save & Kirli Hücre Takibi',
         desc: 'Eklenen, düzenlenen ve silinen kayıtları yeşil köşe işaretçileriyle izler; tek tıkla Toplu Kayıt (Batch Save), Geri Alma (Discard) ve 100 adımlı Undo/Redo sunar.',
       },
       {
-        icon: '🧮',
+        icon: 'calculate',
         title: 'Dinamik Özetler & Çift Modlu Filtreler',
         desc: 'Alt özet satırında ve grup başlıklarında çalışma zamanında SUM, AVG, MIN, MAX, COUNT seçimi; Değer Listesi ve Koşul Kuralı destekli Excel filtreleri.',
       },
@@ -107,32 +107,32 @@ export function getLandingFeatures(isTR: boolean): LandingFeature[] {
   }
   return [
     {
-      icon: '⚡',
+      icon: 'bolt',
       title: 'High-Performance HTML5 Canvas Engine',
       desc: 'Renders 10,000+ rows with zero DOM bloat and ultra-smooth scrolling. Includes right-side live scroll row indicator, quick jump buttons, and edge auto-scrolling.',
     },
     {
-      icon: '📐',
+      icon: 'grid_on',
       title: 'Complete Microsoft Excel UX',
       desc: 'Bottom-right Fill Handle drag, right-side (+) cell duplicate button, Ctrl+D / Ctrl+R, right-click row duplication, and native Excel TSV Copy/Paste.',
     },
     {
-      icon: '🔄',
+      icon: 'sync',
       title: 'Lifecycle Triggers & Backend Cascade',
       desc: 'When a cell changes (e.g. City, Sector, or Balance), automatically fetches dependent fields from the backend and updates the row in real time.',
     },
     {
-      icon: '🔒',
+      icon: 'lock',
       title: '3-Tier Permissions (Write / ReadOnly)',
       desc: 'Grid-level, column-level, and conditional row-level permissions (canEdit) plus inline validation rules enforced across all edit surfaces.',
     },
     {
-      icon: '💾',
+      icon: 'save',
       title: 'Batch Save & Dirty State Tracking',
       desc: 'Tracks inserted, modified, and deleted rows with visual Canvas corner markers, atomic Batch Save, Discard, and 100-step Undo/Redo.',
     },
     {
-      icon: '🧮',
+      icon: 'calculate',
       title: 'Dynamic Summaries & Dual Filters',
       desc: 'Switch any column summary between SUM, AVG, MIN, MAX, COUNT at runtime, plus live multi-cell selection stats and Excel Value/Condition filters.',
     },
