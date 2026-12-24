@@ -41,6 +41,7 @@ export class LocalDataStore implements IDataStore {
   private deletedRows = new Map<any, { data: Record<string, any>; index: number }>();
   private distinctCache = new Map<string, DistinctItem[]>();
   private cachedSummaries: Record<string, number> | null = null;
+  private rowByKeyMap: Map<any, Record<string, any>> | null = null;
 
   private listeners = new Map<string, Set<(...args: any[]) => void>>();
   private subscribers = new Set<() => void>();
@@ -63,6 +64,7 @@ export class LocalDataStore implements IDataStore {
   }
 
   public setData(data: any[]): void {
+    this.rowByKeyMap = null;
     this.rawData = data.map((item, idx) => ({
       ...item,
       __rawIndex: idx,
@@ -126,8 +128,20 @@ export class LocalDataStore implements IDataStore {
     return this.rawData;
   }
 
+  private ensureRowByKeyMap(): Map<any, Record<string, any>> {
+    if (!this.rowByKeyMap) {
+      const map = new Map<any, Record<string, any>>();
+      for (let i = 0; i < this.rawData.length; i++) {
+        const row = this.rawData[i];
+        map.set(row[this.keyField], row);
+      }
+      this.rowByKeyMap = map;
+    }
+    return this.rowByKeyMap;
+  }
+
   public getRawRowByKey(rowKey: any): Record<string, any> | undefined {
-    return this.rawData.find((r) => r[this.keyField] === rowKey);
+    return this.ensureRowByKeyMap().get(rowKey);
   }
 
   public getRowByKey(rowKey: any): Record<string, any> | undefined {
@@ -266,7 +280,7 @@ export class LocalDataStore implements IDataStore {
   }
 
   public async setCell(rowKey: any, columnId: string, value: any): Promise<void> {
-    const item = this.rawData.find((r) => r[this.keyField] === rowKey);
+    const item = this.getRawRowByKey(rowKey);
     if (item) {
       if (this.isValueEqual(item[columnId], value)) return Promise.resolve();
       if (this.batchMode) {
@@ -275,6 +289,9 @@ export class LocalDataStore implements IDataStore {
       }
       this.setCellInvalid(rowKey, columnId, false);
       item[columnId] = Array.isArray(value) ? [...value] : value;
+      if (columnId === this.keyField) {
+        this.rowByKeyMap = null;
+      }
       delete item.__searchIndex;
       this.distinctCache.clear();
       this.recompute();
@@ -930,6 +947,7 @@ export class LocalDataStore implements IDataStore {
   }
 
   private recompute(): void {
+    this.rowByKeyMap = null;
     this.emit('loading');
 
     // 1. Filter

@@ -322,12 +322,17 @@ export function gridReducer(state: GridUIState, action: GridAction): GridUIState
       };
 
     case 'SET_SELECTED_ROW_KEYS': {
+      if (action.payload === state.selectedRowKeys) return state;
       const incoming = action.payload instanceof Set ? action.payload : new Set(action.payload);
-      if (
-        incoming.size === state.selectedRowKeys.size &&
-        Array.from(incoming).every((k) => state.selectedRowKeys.has(k))
-      ) {
-        return state;
+      if (incoming.size === state.selectedRowKeys.size) {
+        let identical = true;
+        for (const k of incoming) {
+          if (!state.selectedRowKeys.has(k)) {
+            identical = false;
+            break;
+          }
+        }
+        if (identical) return state;
       }
       return { ...state, selectedRowKeys: incoming };
     }

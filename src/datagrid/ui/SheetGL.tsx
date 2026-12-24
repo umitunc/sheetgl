@@ -3498,37 +3498,48 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
       const headerHit = geom.hitTestHeader(x, y, sl);
       if (headerHit) {
         if (headerHit.column.id === '__selection__' && rowSelectionMode === 'multiple') {
-          // Check if all visible rows in the current view are selected
-          let allVisibleSelected = rowCount > 0;
-          for (let r = 0; r < rowCount; r++) {
-            const vr = store.getViewRow(r);
-            if (vr && vr.type === 'data') {
-              const k = resolveStoreRowKey(vr.data, store, r);
-              if (!selectedRowKeysSet.has(k)) {
-                allVisibleSelected = false;
-                break;
+          let allVisibleSelected = false;
+          if (rowCount > 0 && selectedRowKeysSet.size >= rowCount) {
+            allVisibleSelected = true;
+          } else if (rowCount > 0 && selectedRowKeysSet.size > 0) {
+            // Check if all visible data rows in the current view are selected (e.g. when grouped)
+            allVisibleSelected = true;
+            for (let r = 0; r < rowCount; r++) {
+              const vr = store.getViewRow(r);
+              if (vr && vr.type === 'data') {
+                const k = resolveStoreRowKey(vr.data, store, r);
+                if (!selectedRowKeysSet.has(k)) {
+                  allVisibleSelected = false;
+                  break;
+                }
               }
             }
           }
 
-          if (allVisibleSelected || (rowCount > 0 && selectedRowKeysSet.size >= rowCount)) {
+          if (allVisibleSelected) {
             setSelectedRowKeysSet(new Set());
             onSelectionChanged?.([], []);
           } else if (onSelectAllRows) {
             void onSelectAllRows();
           } else {
             const nextKeys = new Set<any>();
+            const nextKeysArr: any[] = [];
             const nextData: any[] = [];
             for (let r = 0; r < rowCount; r++) {
               const vr = store.getViewRow(r);
               if (vr && vr.type === 'data') {
                 const k = resolveStoreRowKey(vr.data, store, r);
-                nextKeys.add(k);
-                nextData.push(vr.data);
+                if (!nextKeys.has(k)) {
+                  nextKeys.add(k);
+                  nextKeysArr.push(k);
+                  if (onSelectionChanged) {
+                    nextData.push(vr.data);
+                  }
+                }
               }
             }
             setSelectedRowKeysSet(nextKeys);
-            onSelectionChanged?.(Array.from(nextKeys), nextData);
+            onSelectionChanged?.(nextKeysArr, nextData);
           }
           requestRender();
           return;
@@ -3763,14 +3774,24 @@ const SheetGLInner = forwardRef<GridApi, SheetGLInnerProps>((
           else next.add(rKey);
         }
         if (onSelectionChanged) {
-          const rowsData: any[] = [];
-          for (let r = 0; r < rowCount; r++) {
-            const vr = store.getViewRow(r);
-            if (vr && vr.type === 'data' && next.has(resolveStoreRowKey(vr.data, store, r))) {
-              rowsData.push(vr.data);
+          const nextKeysArr = Array.from(next);
+          let rowsData: any[];
+          if (typeof store.getRowByKey === 'function') {
+            rowsData = [];
+            for (let i = 0; i < nextKeysArr.length; i++) {
+              const rowObj = store.getRowByKey(nextKeysArr[i]);
+              if (rowObj) rowsData.push(rowObj);
+            }
+          } else {
+            rowsData = [];
+            for (let r = 0; r < rowCount; r++) {
+              const vr = store.getViewRow(r);
+              if (vr && vr.type === 'data' && next.has(resolveStoreRowKey(vr.data, store, r))) {
+                rowsData.push(vr.data);
+              }
             }
           }
-          onSelectionChanged(Array.from(next), rowsData);
+          onSelectionChanged(nextKeysArr, rowsData);
         }
         return next;
       });

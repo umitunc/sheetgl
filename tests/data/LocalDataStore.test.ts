@@ -153,4 +153,26 @@ describe('LocalDataStore', () => {
       expect(changes.inserted?.some((r) => r.id === dup?.id)).toBe(true);
     });
   });
+
+  describe('Large Dataset Key Lookup Performance (100k rows)', () => {
+    it('should resolve 100,000 getRowByKey lookups in O(1) without freezing', () => {
+      const count = 100_000;
+      const largeData = Array.from({ length: count }, (_, i) => ({
+        id: i + 1,
+        name: `Row ${i + 1}`,
+      }));
+      const largeStore = new LocalDataStore({ data: largeData, keyField: 'id' });
+
+      const start = performance.now();
+      let found = 0;
+      for (let i = 1; i <= count; i++) {
+        if (largeStore.getRowByKey(i)) found++;
+      }
+      const elapsedMs = performance.now() - start;
+
+      expect(found).toBe(count);
+      // Previously O(N^2) took tens of seconds; O(1) map lookup completes in a few milliseconds
+      expect(elapsedMs).toBeLessThan(1000);
+    });
+  });
 });
