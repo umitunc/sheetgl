@@ -36,15 +36,24 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   const heroMask =
     'radial-gradient(ellipse 82% 68% at 50% 20%, #000 30%, rgba(0, 0, 0, 0.5) 62%, transparent 100%)';
 
+  const secondaryCtaStyle: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 8,
+    padding: '13px 22px',
+    borderRadius: 999,
+    border: `1px solid ${colors.border}`,
+    backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
+    color: colors.text,
+    fontWeight: 700,
+    fontSize: 14.5,
+    cursor: 'pointer',
+    textDecoration: 'none',
+    transition: 'background-color 0.18s ease, border-color 0.18s ease',
+  };
+
   return (
-    <section
-      style={{
-        width: '100%',
-        position: 'relative',
-        overflow: 'hidden',
-        marginTop: isMobile ? -60 : -68,
-      }}
-    >
+    <section style={{ width: '100%', position: 'relative', overflow: 'hidden', marginTop: isMobile ? -60 : -68 }}>
       {/* Hero Grid Pattern Backdrop (Dark & Light Adaptive) */}
       <div
         aria-hidden="true"
@@ -126,8 +135,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         }}
       >
         {isTR
-          ? '100.000+ satırda takılmayan yüksek hızlı Canvas performansı. Akıllı hücre çoğaltma, Excel kısayolları ve kurumsal veri yönetimi tek bir bileşende.'
-          : 'Ultra-smooth Canvas performance across 100,000+ rows. Smart fill handles, Excel shortcuts, and enterprise-grade data management in a single component.'}
+          ? '100.000+ satırı 60 FPS hızında işleyen, sıfır bağımlılıklı Canvas Excel DataGrid.'
+          : 'Zero-dependency Canvas Excel DataGrid rendering 100,000+ rows at 60 FPS.'}
       </p>
 
       {/* CTA Actions */}
@@ -151,28 +160,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             transition: 'transform 0.18s ease',
           }}
         >
-          <span>{isTR ? 'Stüdyoyu Başlat' : 'Launch Studio'}</span>
+          <span>{isTR ? 'Canlı Demo' : 'Live Demo'}</span>
           <span>→</span>
         </button>
 
-        <button
-          type="button"
-          onClick={onOpenDocs}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '13px 22px',
-            borderRadius: 999,
-            border: `1px solid ${colors.border}`,
-            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
-            color: colors.text,
-            fontWeight: 700,
-            fontSize: 14.5,
-            cursor: 'pointer',
-            transition: 'background-color 0.18s ease',
-          }}
-        >
+        <button type="button" onClick={onOpenDocs} style={secondaryCtaStyle}>
           <span>{isTR ? 'Dokümantasyon' : 'Documentation'}</span>
         </button>
 
@@ -180,21 +172,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           href={GITHUB_REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '13px 22px',
-            borderRadius: 999,
-            border: `1px solid ${colors.border}`,
-            backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
-            color: colors.text,
-            fontWeight: 700,
-            fontSize: 14.5,
-            textDecoration: 'none',
-            cursor: 'pointer',
-            transition: 'background-color 0.18s ease, border-color 0.18s ease',
-          }}
+          style={secondaryCtaStyle}
           onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#38BDF8')}
           onMouseLeave={(e) => (e.currentTarget.style.borderColor = colors.border)}
         >
@@ -241,7 +219,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             }}
           />
           <span style={{ color: colors.text }}>
-            {isTR ? 'Canlı İnteraktif Önizleme (Aşağıdaki Tabloyu Deneyin)' : 'Live Interactive Preview (Try the Grid Below)'}
+            {isTR ? 'Canlı Önizleme' : 'Live Preview'}
           </span>
         </div>
         {!isMobile && (

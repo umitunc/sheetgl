@@ -54,8 +54,8 @@ export const LandingComparisonAndFaq: React.FC<LandingComparisonAndFaqProps> = (
           }}
         >
           {isTR
-            ? 'Ticari lisans maliyeti olmadan kurumsal Excel deneyimi ve yüksek Canvas performansı arayan React ekipleri için teknik karşılaştırma.'
-            : 'A side-by-side technical comparison for React teams evaluating zero-cost MIT alternatives to commercial enterprise data grids.'}
+            ? 'Ticari lisans olmadan kurumsal Excel deneyimi arayan React ekipleri için teknik karşılaştırma.'
+            : 'Technical comparison for React teams evaluating MIT alternatives to commercial data grids.'}
         </p>
         <div
           style={{

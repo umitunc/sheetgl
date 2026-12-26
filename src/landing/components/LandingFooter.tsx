@@ -75,7 +75,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
           }}
           style={{ color: colors.muted, textDecoration: 'none' }}
         >
-          {isTR ? 'Ana Sayfa (/)' : 'Home (/)'}
+          {isTR ? 'Ana Sayfa' : 'Home'}
         </a>
         <a
           href="/documentation"
@@ -85,7 +85,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
           }}
           style={{ color: colors.muted, textDecoration: 'none' }}
         >
-          {isTR ? 'Dokümantasyon (/documentation)' : 'Documentation (/documentation)'}
+          {isTR ? 'Dokümantasyon' : 'Documentation'}
         </a>
         <a
           href="/demo"
@@ -95,13 +95,13 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
           }}
           style={{ color: colors.muted, textDecoration: 'none' }}
         >
-          {isTR ? 'Canlı Demo (/demo)' : 'Live Demo (/demo)'}
+          {isTR ? 'Canlı Demo' : 'Live Demo'}
         </a>
         <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" style={{ color: colors.muted, textDecoration: 'none' }}>
           GitHub
         </a>
         <a href="/llms.txt" target="_blank" rel="noreferrer" style={{ color: colors.muted, textDecoration: 'none' }}>
-          LLMs.txt (GEO)
+          LLMs.txt
         </a>
         <a href="/sitemap.xml" target="_blank" rel="noreferrer" style={{ color: colors.muted, textDecoration: 'none' }}>
           Sitemap

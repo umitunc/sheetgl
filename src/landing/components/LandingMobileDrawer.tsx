@@ -38,8 +38,8 @@ export const LandingMobileDrawer: React.FC<LandingMobileDrawerProps> = ({
 
   const items = [
     { icon: 'bolt', label: isTR ? 'Özellikler' : 'Features', action: () => onScrollToSection('features') },
-    { icon: 'grid_on', label: isTR ? 'Canlı Tablo Önizleme' : 'Live Grid Preview', action: () => onScrollToSection('preview') },
-    { icon: 'menu_book', label: isTR ? 'Dokümantasyon (/documentation)' : 'Documentation (/documentation)', action: onOpenDocs },
+    { icon: 'grid_on', label: isTR ? 'Canlı Önizleme' : 'Live Preview', action: () => onScrollToSection('preview') },
+    { icon: 'menu_book', label: isTR ? 'Dokümantasyon' : 'Documentation', action: onOpenDocs },
     { icon: 'help', label: isTR ? 'Sıkça Sorulan Sorular' : 'FAQ', action: () => onScrollToSection('faq') },
   ];
 

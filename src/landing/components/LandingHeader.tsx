@@ -39,13 +39,13 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
 }) => {
   const navBtnColor = isDark ? '#D1D5DB' : '#374151';
   const navBtnStyle: React.CSSProperties = {
-    background: 'none',
-    border: 'none',
-    color: navBtnColor,
-    fontSize: 14,
-    fontWeight: 500,
-    cursor: 'pointer',
-    transition: 'color 0.15s ease',
+    background: 'none', border: 'none', color: navBtnColor,
+    fontSize: 14, fontWeight: 500, cursor: 'pointer', transition: 'color 0.15s ease',
+  };
+  const iconBtnBase: React.CSSProperties = {
+    width: isMobile ? 34 : 38, height: isMobile ? 34 : 38, borderRadius: 10,
+    border: `1px solid ${colors.border}`, display: 'flex',
+    alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
   };
 
   const navItems = [
@@ -122,14 +122,8 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                color: navBtnColor,
-                fontSize: 14,
-                fontWeight: 600,
-                textDecoration: 'none',
-                transition: 'color 0.15s ease',
+                display: 'inline-flex', alignItems: 'center', gap: 6, color: navBtnColor,
+                fontSize: 14, fontWeight: 600, textDecoration: 'none', transition: 'color 0.15s ease',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.color = '#38BDF8')}
               onMouseLeave={(e) => (e.currentTarget.style.color = navBtnColor)}
@@ -149,17 +143,13 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
               rel="noopener noreferrer"
               title="GitHub Repository (umitunc/sheetgl)"
               style={{
+                ...iconBtnBase,
                 width: 38,
                 height: 38,
-                borderRadius: 10,
-                border: `1px solid ${colors.border}`,
                 backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
                 color: colors.text,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
                 textDecoration: 'none',
-                transition: 'transform 0.15s ease, border-color 0.15s ease',
+                transition: 'border-color 0.15s ease',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#38BDF8')}
               onMouseLeave={(e) => (e.currentTarget.style.borderColor = colors.border)}
@@ -173,14 +163,11 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
             onClick={onToggleLang}
             title={isTR ? 'Dili İngilizceye çevir' : 'Switch to Turkish'}
             style={{
-              padding: isMobile ? '5px 8px' : '6px 10px',
-              borderRadius: 8,
-              border: `1px solid ${colors.border}`,
+              minWidth: isMobile ? 34 : 40, height: isMobile ? 34 : 38, padding: '0 8px',
+              borderRadius: 8, border: `1px solid ${colors.border}`,
               backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
-              color: colors.text,
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: 'pointer',
+              color: colors.text, fontSize: 12, fontWeight: 700,
+              whiteSpace: 'nowrap', textAlign: 'center', flexShrink: 0, cursor: 'pointer',
             }}
           >
             {lang.toUpperCase()}
@@ -191,18 +178,10 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
             onClick={onToggleTheme}
             title={isTR ? 'Temayı Değiştir' : 'Toggle Theme'}
             style={{
-              width: isMobile ? 34 : 38,
-              height: isMobile ? 34 : 38,
-              borderRadius: 10,
-              border: `1px solid ${colors.border}`,
+              ...iconBtnBase,
               backgroundColor: isDark ? '#0D111A' : '#F1F5F9',
               color: isDark ? '#FBBF24' : '#6B21A8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: isMobile ? 14 : 16,
-              cursor: 'pointer',
-              transition: 'transform 0.15s ease',
+              fontSize: isMobile ? 14 : 16, transition: 'transform 0.15s ease',
             }}
           >
             <MaterialIcon name={isDark ? 'light_mode' : 'dark_mode'} size={isMobile ? 16 : 18} color={isDark ? '#FBBF24' : '#6B21A8'} />
@@ -212,25 +191,18 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
             type="button"
             onClick={onOpenStudio}
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: isMobile ? 5 : 8,
-              padding: isMobile ? '7px 13px' : '10px 20px',
-              borderRadius: 999,
-              border: 'none',
+              display: 'inline-flex', alignItems: 'center', gap: isMobile ? 5 : 8,
+              padding: isMobile ? '7px 13px' : '10px 20px', borderRadius: 999, border: 'none',
               background: 'linear-gradient(135deg, #1D4ED8 0%, #0284C7 60%, #06B6D4 100%)',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: isMobile ? 12.5 : 13.5,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
+              color: '#FFFFFF', fontWeight: 700, fontSize: isMobile ? 12.5 : 13.5,
+              cursor: 'pointer', whiteSpace: 'nowrap',
               boxShadow: isDark ? '0 4px 18px rgba(2, 132, 199, 0.45)' : '0 4px 14px rgba(2, 132, 199, 0.3)',
               transition: 'transform 0.18s ease, box-shadow 0.18s ease',
             }}
             onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-1px)')}
             onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
           >
-            <span>{isMobile ? (isTR ? 'Stüdyo' : 'Studio') : isTR ? 'Uygulamaya Git' : 'Launch Studio'}</span>
+            <span>{isMobile ? 'Demo' : isTR ? 'Canlı Demo' : 'Live Demo'}</span>
             <span style={{ fontSize: isMobile ? 13 : 15 }}>→</span>
           </button>
 
@@ -240,18 +212,12 @@ export const LandingHeader: React.FC<LandingHeaderProps> = ({
               onClick={onToggleMobileMenu}
               aria-label="Toggle Menu"
               style={{
-                width: 34,
-                height: 34,
+                ...iconBtnBase,
                 borderRadius: 9,
-                border: `1px solid ${colors.border}`,
                 backgroundColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)',
                 color: colors.text,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
                 fontSize: 16,
                 fontWeight: 800,
-                cursor: 'pointer',
               }}
             >
               <MaterialIcon name={mobileMenuOpen ? 'close' : 'menu'} size={18} />

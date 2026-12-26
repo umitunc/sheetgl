@@ -60,8 +60,8 @@ export const LandingOverviewAndFeatures: React.FC<LandingOverviewAndFeaturesProp
             }}
           >
             {isTR
-              ? 'SheetGL, Trunçgil Teknoloji tarafından geliştirilen, React 18 ve 19 için sıfır bağımlılıklı ve MIT lisanslı bir HTML5 Canvas & WebGL Excel DataGrid kütüphanesidir. Binlerce DOM düğümü yerine tek bir Canvas katmanı kullanarak 100.000+ satırı 60 FPS hızında işler; 25 yerleşik sütun türü, Excel Fill Handle, Batch CRUD ve SSRM sunar.'
-              : 'SheetGL is a zero-dependency, MIT-licensed HTML5 Canvas & WebGL Excel DataGrid library for React 18 and 19 developed by Trunçgil Teknoloji. By painting visible cells onto a single Canvas layer instead of thousands of DOM nodes, it renders 100,000+ rows at 60 FPS with 25 column types, Excel Fill Handle, Batch CRUD, and SSRM.'}
+              ? 'SheetGL, React 18 ve 19 için sıfır bağımlılıklı, MIT lisanslı HTML5 Canvas & WebGL Excel DataGrid kütüphanesidir. Tek bir Canvas katmanıyla 100.000+ satırı 60 FPS hızında çizer; 25 sütun türü, Fill Handle, Batch CRUD ve SSRM sunar.'
+              : 'SheetGL is a zero-dependency, MIT-licensed HTML5 Canvas & WebGL Excel DataGrid for React 18 and 19. One Canvas layer renders 100,000+ rows at 60 FPS with 25 column types, Fill Handle, Batch CRUD, and SSRM.'}
           </p>
           <div
             style={{

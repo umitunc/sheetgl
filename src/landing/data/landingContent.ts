@@ -36,23 +36,17 @@ export function getInstallCommands(isTR: boolean): Record<InstallTabKey, Install
     npm: {
       label: 'npm',
       cmd: 'npm install sheetgl',
-      hint: isTR
-        ? 'Tek komutla sıfır bağımlılıklı WebGL & Canvas DataGrid kurulumu'
-        : 'Single-command zero-dependency WebGL & Canvas DataGrid install',
+      hint: isTR ? 'Sıfır bağımlılıklı Canvas DataGrid kurulumu' : 'Zero-dependency Canvas DataGrid',
     },
     npx: {
       label: 'npx init',
       cmd: 'npx sheetgl init',
-      hint: isTR
-        ? 'Projenize hazır <SheetGLGrid /> bileşenini üretir'
-        : 'Scaffolds a ready-to-use <SheetGLGrid /> component',
+      hint: isTR ? 'Hazır <SheetGLGrid /> bileşeni üretir' : 'Scaffolds <SheetGLGrid /> component',
     },
     create: {
       label: 'npx create',
       cmd: 'npx sheetgl create my-excel-app',
-      hint: isTR
-        ? 'Sıfırdan hazır Vite + React + TS + SheetGL uygulaması kurar'
-        : 'Scaffolds a standalone Vite + React + TS + SheetGL app',
+      hint: isTR ? 'Hazır Vite + React + SheetGL projesi kurar' : 'Creates a Vite + React + SheetGL app',
     },
     pnpm: { label: 'pnpm', cmd: 'pnpm add sheetgl', hint: 'PNPM Workspace' },
     yarn: { label: 'yarn', cmd: 'yarn add sheetgl', hint: 'Yarn Package Manager' },
@@ -76,32 +70,32 @@ export function getLandingFeatures(isTR: boolean): LandingFeature[] {
       {
         icon: 'bolt',
         title: 'Yüksek Performanslı HTML5 Canvas Motoru',
-        desc: '10.000+ satır ve onlarca sütunu sıfır DOM şişkinliği ile akıcı şekilde çizer. Sağ yan kaydırma göstergesi ve otomatik kenar kaydırma (edge auto-scroll) içerir.',
+        desc: '100.000+ satırı sıfır DOM şişkinliği ve 60 FPS hızıyla çizer. Otomatik kenar kaydırma ve hızlı satır atlama yerleşiktir.',
       },
       {
         icon: 'grid_on',
         title: 'Tam Microsoft Excel Deneyimi',
-        desc: 'Sağ alt Fill Handle sürükleme, hücre sağ yanı (+) çoğaltma butonu, Ctrl+D / Ctrl+R, sağ tık menüsü ile satır çoğaltma ve Excel TSV Kopyala/Yapıştır.',
+        desc: 'Fill Handle seri doldurma, (+) çoğaltma, Ctrl+D / Ctrl+R ve native Excel TSV Kopyala/Yapıştır desteği.',
       },
       {
         icon: 'sync',
-        title: 'Yaşam Döngüsü Olayları & Backend Senkronizasyonu',
-        desc: 'Bir sütun güncellendiğinde (ör. Şehir, Sektör veya Bakiye) ilişkili diğer sütunları doğrudan backend API’den çekerek satırı canlı senkronize eder.',
+        title: 'Asenkron Backend Senkronizasyonu',
+        desc: 'Hücre değişimlerinde ilişkili alanları API’den çekerek satırı canlı günceller.',
       },
       {
         icon: 'lock',
-        title: '3 Katmanlı Yetkilendirme (Permissions)',
-        desc: 'Tablo, sütun ve satır bazlı write / readonly / read izinleri, koşullu düzenleme (canEdit) ve veri doğrulama (validator) kuralları.',
+        title: '3 Katmanlı Yetkilendirme',
+        desc: 'Tablo, sütun ve satır bazlı write / readonly / read izinleri ile senkron-asenkron doğrulama kuralları.',
       },
       {
         icon: 'save',
-        title: 'Batch Save & Kirli Hücre Takibi',
-        desc: 'Eklenen, düzenlenen ve silinen kayıtları yeşil köşe işaretçileriyle izler; tek tıkla Toplu Kayıt (Batch Save), Geri Alma (Discard) ve 100 adımlı Undo/Redo sunar.',
+        title: 'Batch Save & Değişiklik Takibi',
+        desc: 'Değişiklikleri yeşil işaretçilerle izler; atomik Toplu Kayıt, Discard ve 100 adımlı Undo/Redo sunar.',
       },
       {
         icon: 'calculate',
         title: 'Dinamik Özetler & Çift Modlu Filtreler',
-        desc: 'Alt özet satırında ve grup başlıklarında çalışma zamanında SUM, AVG, MIN, MAX, COUNT seçimi; Değer Listesi ve Koşul Kuralı destekli Excel filtreleri.',
+        desc: 'Çalışma zamanında SUM, AVG, MIN, MAX, COUNT seçimi ve Değer/Koşul tabanlı Excel filtreleri.',
       },
     ];
   }
@@ -109,32 +103,32 @@ export function getLandingFeatures(isTR: boolean): LandingFeature[] {
     {
       icon: 'bolt',
       title: 'High-Performance HTML5 Canvas Engine',
-      desc: 'Renders 10,000+ rows with zero DOM bloat and ultra-smooth scrolling. Includes right-side live scroll row indicator, quick jump buttons, and edge auto-scrolling.',
+      desc: 'Renders 100,000+ rows at 60 FPS with zero DOM bloat, edge auto-scroll, and quick row navigation.',
     },
     {
       icon: 'grid_on',
       title: 'Complete Microsoft Excel UX',
-      desc: 'Bottom-right Fill Handle drag, right-side (+) cell duplicate button, Ctrl+D / Ctrl+R, right-click row duplication, and native Excel TSV Copy/Paste.',
+      desc: 'Fill Handle series, (+) duplicate handle, Ctrl+D / Ctrl+R, and native Excel TSV Copy/Paste.',
     },
     {
       icon: 'sync',
-      title: 'Lifecycle Triggers & Backend Cascade',
-      desc: 'When a cell changes (e.g. City, Sector, or Balance), automatically fetches dependent fields from the backend and updates the row in real time.',
+      title: 'Async Cascading Backend Sync',
+      desc: 'Updates dependent row fields asynchronously from your API whenever a cell changes.',
     },
     {
       icon: 'lock',
-      title: '3-Tier Permissions (Write / ReadOnly)',
-      desc: 'Grid-level, column-level, and conditional row-level permissions (canEdit) plus inline validation rules enforced across all edit surfaces.',
+      title: '3-Tier Permissions',
+      desc: 'Grid, column, and conditional row-level write / readonly / read rules with inline validation.',
     },
     {
       icon: 'save',
-      title: 'Batch Save & Dirty State Tracking',
-      desc: 'Tracks inserted, modified, and deleted rows with visual Canvas corner markers, atomic Batch Save, Discard, and 100-step Undo/Redo.',
+      title: 'Batch Save & Dirty Tracking',
+      desc: 'Highlights edits with Canvas markers and ships atomic Batch Save, Discard, and 100-step Undo/Redo.',
     },
     {
       icon: 'calculate',
       title: 'Dynamic Summaries & Dual Filters',
-      desc: 'Switch any column summary between SUM, AVG, MIN, MAX, COUNT at runtime, plus live multi-cell selection stats and Excel Value/Condition filters.',
+      desc: 'Runtime SUM, AVG, MIN, MAX, COUNT summaries plus Excel Value and Condition filters.',
     },
   ];
 }
@@ -191,62 +185,62 @@ export function getLandingFaqs(isTR: boolean): LandingFaq[] {
     return [
       {
         q: 'SheetGL, AG Grid veya DevExtreme gibi ticari lisans gerektirir mi?',
-        a: 'Hayır. SheetGL sıfırdan MIT lisansı ile geliştirilmiş %100 ücretsiz ve açık kaynaklıdır. Excel Fill Handle, çoklu sütun gruplama, özet satırları ve Batch CRUD gibi kurumsal özellikler geliştirici başı lisans ücreti olmadan sunulur.',
+        a: 'Hayır. SheetGL, MIT lisanslı ve %100 ücretsizdir; Excel Fill Handle, gruplama, özetler ve Batch CRUD geliştirici başı ücret olmadan dahildir.',
       },
       {
         q: '100.000+ satırda tarayıcı neden donmaz?',
-        a: 'SheetGL, O(1) prefix-sum ikili arama ve WeakMap filtre önbelleği kullanarak yalnızca ekranda görünen hücreleri tek bir yüksek DPI HTML5 Canvas üzerine çizer. Aktif düzenlenen tek hücre dışında DOM düğümü oluşturulmaz.',
+        a: 'O(1) prefix-sum araması ve WeakMap önbelleğiyle yalnızca görünür hücreleri tek bir HTML5 Canvas üzerine çizer.',
       },
       {
         q: 'Excel kısayolları, Fill Handle ve TSV kopyala/yapıştır destekleniyor mu?',
-        a: 'Evet. Sağ alt köşe Fill Handle akıllı seri doldurma, sağ kenar hızlı çoğaltma (+), Microsoft Excel ve Google Sheets ile tam uyumlu Ctrl+C / Ctrl+V (TSV), Ctrl+D, Ctrl+R, F2 inline edit, 100 adımlı Undo/Redo ve Formül Barı yerleşiktir.',
+        a: 'Evet. Fill Handle seri doldurma, Ctrl+C/V (TSV), Ctrl+D, Ctrl+R, F2 inline edit, 100 adımlı Undo/Redo ve Formül Barı yerleşiktir.',
       },
       {
         q: 'React 18, React 19 ve TypeScript desteği var mı?',
-        a: 'Evet. SheetGL katı TypeScript ile yazılmıştır (ColumnDef, SheetGLProps, GridApi tipleri dahil) ve sıfır harici çalışma zamanı bağımlılığı ile React 18 ve React 19 uyumludur.',
+        a: 'Evet. Katı TypeScript tipleriyle yazılmıştır ve sıfır çalışma zamanı bağımlılığıyla React 18/19 uyumludur.',
       },
       {
-        q: 'Batch CRUD ve asenkron backend kademeli güncelleme nasıl çalışır?',
-        a: 'batchEditMode={true} ile değiştirilen hücreler yeşil renkle vurgulanır ve onSaving olayında { inserted, updated, deleted } toplu olarak iletilir. Sütunlardaki setCellValue callback’i Promise döndürerek backend’den bağlı alanları güncelleyebilir.',
+        q: 'Batch CRUD ve asenkron backend güncelleme nasıl çalışır?',
+        a: 'batchEditMode={true} değişiklikleri { inserted, updated, deleted } olarak onSaving’de iletir; setCellValue Promise döndürerek bağlı alanları günceller.',
       },
       {
         q: 'Büyük uzak veri setleri için Server-Side Row Model (SSRM) var mı?',
-        a: 'Evet. ServerSideRowStore ve RemoteDataStore sınıfları; blok önbellekleme, viewport tabanlı tembel yükleme, sunucu taraflı sıralama/filtreleme ve skeleton yükleme satırları sunar.',
+        a: 'Evet. ServerSideRowStore ve RemoteDataStore blok önbellekleme, tembel yükleme ve uzak sıralama/filtreleme sunar.',
       },
       {
         q: 'SheetGL kaç adet yerleşik sütun türü içerir?',
-        a: 'SheetGL; text, number, currency, percent, boolean, switch, select, dropdown, multiselect, lookup, object, date, datetime, time, email, url, phone, color, progress, rating, sparkline, action, dropdown-button, pdf ve rfi olmak üzere 25 yerleşik sütun eklentisi ve özel ColumnTypeRegistry API’si içerir.',
+        a: '25 yerleşik sütun eklentisi (text, number, currency, date, lookup, sparkline, pdf, rfi vb.) ve özel ColumnTypeRegistry API’si içerir.',
       },
     ];
   }
   return [
     {
       q: 'Does SheetGL require a commercial AG Grid or DevExtreme license?',
-      a: 'No. SheetGL is 100% free and open-source under the MIT license with zero runtime dependencies. Enterprise capabilities such as Excel Fill Handle, multi-column grouping, dynamic summaries, and Batch CRUD are included without per-developer fees.',
+      a: 'No. SheetGL is 100% free and MIT-licensed with Excel Fill Handle, grouping, summaries, and Batch CRUD included.',
     },
     {
       q: 'How does SheetGL handle 100,000+ rows without browser lag?',
-      a: 'SheetGL paints only visible viewport cells onto a single high-DPI HTML5 Canvas using O(1) prefix-sum binary search and WeakMap filter caching. A lightweight micro-DOM editor mounts only on the single actively edited cell.',
+      a: 'It paints only visible cells onto one high-DPI HTML5 Canvas using O(1) prefix-sum search and WeakMap caching.',
     },
     {
       q: 'Are Excel shortcuts, Fill Handle, and TSV copy/paste supported?',
-      a: 'Yes. Bottom-right Fill Handle auto-incrementing series, right-side quick duplicate (+), native Ctrl+C/Ctrl+V TSV clipboard integration with Excel & Google Sheets, Ctrl+D, Ctrl+R, F2 cell edit, 100-step Undo/Redo, and a live Formula Bar are built in.',
+      a: 'Yes. Fill Handle series, TSV Ctrl+C/V, Ctrl+D, Ctrl+R, F2 edit, 100-step Undo/Redo, and a Formula Bar are built in.',
     },
     {
       q: 'Does SheetGL support React 18, React 19, and TypeScript?',
-      a: 'Yes. SheetGL is written in strict TypeScript with complete type definitions (ColumnDef, SheetGLProps, GridApi) and supports both React 18 and React 19 with zero external runtime dependencies.',
+      a: 'Yes. It is written in strict TypeScript and supports React 18 and 19 with zero runtime dependencies.',
     },
     {
       q: 'How do Batch CRUD and async cascading backend updates work?',
-      a: 'With batchEditMode={true}, modified cells are highlighted in green and committed atomically as { inserted, updated, deleted } via onSaving. Column setCellValue handlers can return a Promise to fetch dependent backend values and update multiple columns.',
+      a: 'batchEditMode={true} commits { inserted, updated, deleted } atomically via onSaving; async setCellValue updates dependent columns.',
     },
     {
       q: 'Does SheetGL support Server-Side Row Model (SSRM) for remote datasets?',
-      a: 'Yes. SheetGL provides ServerSideRowStore and RemoteDataStore with block caching, viewport-based lazy fetching, remote sorting and filtering, and skeleton loading rows for million-row APIs.',
+      a: 'Yes. ServerSideRowStore and RemoteDataStore provide block caching, lazy viewport loading, and remote sort/filter.',
     },
     {
       q: 'How many built-in column types does SheetGL include?',
-      a: 'SheetGL ships with 25 built-in column plugins—including text, number, currency, percent, boolean, switch, select, dropdown, multiselect, lookup, object, date, datetime, time, email, url, phone, color, progress, rating, sparkline, action, dropdown-button, pdf, and rfi—plus a custom ColumnTypeRegistry API.',
+      a: '25 built-in column plugins (text, number, currency, date, lookup, sparkline, pdf, rfi, etc.) plus a custom ColumnTypeRegistry API.',
     },
   ];
 }
