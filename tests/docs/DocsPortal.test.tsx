@@ -49,7 +49,7 @@ describe('DocsPortal Integration', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Installation, Architecture & Quick Start' })
+      screen.getByRole('heading', { level: 1, name: 'Quick Start' })
     ).toBeDefined();
     expect(screen.getByPlaceholderText('Search documentation...')).toBeDefined();
 
@@ -62,7 +62,7 @@ describe('DocsPortal Integration', () => {
     fireEvent.click(screen.getByTitle('Toggle Theme'));
     expect(onToggleTheme).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: /Full Demo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Live Demo/i }));
     expect(onOpenStudio).toHaveBeenCalledTimes(1);
   });
 
@@ -77,7 +77,7 @@ describe('DocsPortal Integration', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Kurulum, Mimari & Hızlı Başlangıç' })
+      screen.getByRole('heading', { level: 1, name: 'Kurulum ve Hızlı Başlangıç' })
     ).toBeDefined();
     expect(screen.getByPlaceholderText('Dokümantasyonda ara...')).toBeDefined();
   });
@@ -96,9 +96,9 @@ describe('DocsPortal Integration', () => {
     fireEvent.change(searchInput, { target: { value: 'Validation' } });
 
     expect(
-      screen.getByRole('button', { name: 'Validation Rules (Static & Deferred Async)' })
+      screen.getByRole('button', { name: 'Validation' })
     ).toBeDefined();
-    expect(screen.queryByText('NPM & NPX CLI Setup')).toBeNull();
+    expect(screen.queryByText('Starter Code')).toBeNull();
   });
 
   it('navigates between sections and invokes onSectionChange with deep-link support', () => {
@@ -120,10 +120,28 @@ describe('DocsPortal Integration', () => {
     ).toBeDefined();
 
     const quickstartBtn = screen.getByRole('button', {
-      name: 'Installation, Architecture & Quick Start',
+      name: 'Quick Start',
     });
     fireEvent.click(quickstartBtn);
 
     expect(onSectionChange).toHaveBeenCalledWith('quickstart');
+  });
+
+  it('renders Apple-style centered docs shell with categorized sidebar labels', () => {
+    render(
+      <DocsPortal
+        isDark={false}
+        lang="en"
+        onToggleLang={vi.fn()}
+        onToggleTheme={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Start')).toBeDefined();
+    expect(screen.getByText('Data & Logic')).toBeDefined();
+    expect(screen.getByText('Experience')).toBeDefined();
+    expect(screen.getByText('Appearance')).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Columns' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Permissions' })).toBeDefined();
   });
 });

@@ -108,6 +108,8 @@ describe('LandingPage Modular Architecture & i18n', () => {
     fireEvent.click(usageToggle);
     expect(screen.getByText(/export default function App/)).toBeDefined();
     expect(screen.getByRole('button', { name: 'Hide Code' })).toBeDefined();
+    expect(document.body.textContent).not.toContain('(/documentation)');
+    expect(document.body.textContent).not.toContain('(/demo)');
   });
 
   it('keeps LandingPage.tsx and all src/landing modules strictly <= 300 lines', () => {
