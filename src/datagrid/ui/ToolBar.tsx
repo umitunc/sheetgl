@@ -16,6 +16,18 @@ import { IGridLocale } from '../i18n/IGridLocale';
 import { SheetGLLogo } from './SheetGLLogo';
 import { MaterialIcon } from './MaterialIcon';
 import { ToolbarCustomItemButton } from './ToolbarCustomItemButton';
+import { ToolbarInteractiveButton } from './ToolbarInteractiveButton';
+import {
+  getToolbarRootBackdrop,
+  resolveToolbarAppearance,
+} from './toolbarAppearance';
+import {
+  getToolbarBatchContainerStyle,
+  getToolbarInputStyle,
+  getToolbarSegmentItemStyle,
+  getToolbarSegmentedContainerStyle,
+  getToolbarSelectStyle,
+} from './toolbarControlStyles';
 import { SHEETGL_VERSION } from '../version';
 
 import { useOptionalGridState, useOptionalGridActions, defaultPermissions } from '../state';
@@ -137,6 +149,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({
 
   const [showColSettings, setShowColSettings] = useState(false);
   const [settingsTab, setSettingsTab] = useState<'columns' | 'layout'>('columns');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 740 : false
   );
@@ -157,6 +170,8 @@ export const ToolBar: React.FC<ToolBarProps> = ({
   const rawDisplayMode: ToolbarButtonDisplayMode = toolbarConfig?.buttonDisplayMode || 'icon-text';
   const displayMode: ToolbarButtonDisplayMode = isMobile ? 'icon' : rawDisplayMode;
   const allowDisplayModeSwitch = toolbarConfig?.allowDisplayModeSwitch !== false;
+  const appearance = resolveToolbarAppearance(theme, toolbarConfig);
+  const rootBackdrop = getToolbarRootBackdrop(theme, appearance, toolbarConfig);
 
   const isReadonlyMode = permissions?.mode === 'readonly' || permissions?.mode === 'read';
   const canAdd = !isReadonlyMode && permissions?.allowAdding !== false;
@@ -181,32 +196,6 @@ export const ToolBar: React.FC<ToolBarProps> = ({
   const showThemeSwitch = toolbarConfig?.showThemeSwitch !== false;
   const showExportCsv = toolbarConfig?.showExportCsv !== false;
   const showExportExcel = propShowExportExcel ?? (toolbarConfig?.showExportExcel !== false);
-
-  const btnStyle = (
-    disabled?: boolean,
-    highlight?: boolean,
-    modeOverride?: ToolbarButtonDisplayMode
-  ): React.CSSProperties => {
-    const m = modeOverride || displayMode;
-    return {
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: m === 'icon-text' ? 5 : 0,
-      padding: m === 'icon' ? '5px 7px' : '4px 9px',
-      borderRadius: 6,
-      border: `1px solid ${highlight ? theme.dom.accentColor : theme.dom.inputBorder}`,
-      backgroundColor: highlight ? theme.dom.accentColor : theme.dom.inputBg,
-      color: highlight ? '#FFFFFF' : theme.dom.toolbarText,
-      fontSize: 11,
-      fontWeight: 600,
-      cursor: disabled ? 'not-allowed' : 'pointer',
-      opacity: disabled ? 0.42 : 1,
-      fontFamily: theme.fontFamily,
-      whiteSpace: 'nowrap',
-      transition: 'all 0.12s ease',
-    };
-  };
 
   /**
    * Renders button content according to ToolbarButtonDisplayMode:
@@ -234,33 +223,24 @@ export const ToolBar: React.FC<ToolBarProps> = ({
 
   const renderCustomItem = (item: GridToolbarCustomItem) => {
     const itemMode = item.displayMode || displayMode;
-    const isPrimary = item.variant === 'primary' || item.active;
-    const isDanger = item.variant === 'danger';
-    const isSuccess = item.variant === 'success';
-
-    const baseStyle = btnStyle(item.disabled, isPrimary, itemMode);
-    if (isDanger) {
-      baseStyle.color = '#FF453A';
-      baseStyle.borderColor = 'rgba(255, 69, 58, 0.35)';
-    } else if (isSuccess) {
-      baseStyle.backgroundColor = '#30D158';
-      baseStyle.borderColor = '#30D158';
-      baseStyle.color = '#FFFFFF';
-    }
-
-    return (
+    const defaultNode = (
       <ToolbarCustomItemButton
         key={item.id}
         item={item}
         itemMode={itemMode}
-        isPrimary={isPrimary}
-        isDanger={isDanger}
-        isSuccess={isSuccess}
-        baseStyle={baseStyle}
-        isDark={theme.isDark}
+        theme={theme}
+        appearance={appearance}
         renderBtnContent={renderBtnContent}
       />
     );
+    if (toolbarConfig?.renderCustomItem) {
+      return (
+        <React.Fragment key={item.id}>
+          {toolbarConfig.renderCustomItem(item, defaultNode)}
+        </React.Fragment>
+      );
+    }
+    return defaultNode;
   };
 
   const leftCustomItems = (toolbarConfig?.customItems || []).filter(
@@ -272,13 +252,14 @@ export const ToolBar: React.FC<ToolBarProps> = ({
 
   return (
     <div
+      data-sheetgl-toolbar-appearance={appearance}
       style={{
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: theme.dom.toolbarBg,
         borderBottom: `1px solid ${theme.dom.toolbarBorder}`,
-        backdropFilter: theme.dom.glassBackdrop,
-        WebkitBackdropFilter: theme.dom.glassBackdrop,
+        backdropFilter: rootBackdrop,
+        WebkitBackdropFilter: rootBackdrop,
         color: theme.dom.toolbarText,
         fontFamily: theme.fontFamily,
         fontSize: 12,
@@ -354,37 +335,44 @@ export const ToolBar: React.FC<ToolBarProps> = ({
 
           {/* CRUD Action Buttons */}
           {showAddRow && onAddRow && (
-            <button
-              type="button"
+            <ToolbarInteractiveButton
+              theme={theme}
+              appearance={appearance}
+              displayMode={displayMode}
               disabled={!canAdd}
               onClick={onAddRow}
               title={isTR ? 'Yeni Satır Ekle (Insert)' : 'Insert New Row'}
-              style={btnStyle(!canAdd)}
             >
-              {renderBtnContent('add', isTR ? 'Satır Ekle' : 'Add Row', undefined, '#30D158')}
-            </button>
+              {() => renderBtnContent('add', isTR ? 'Satır Ekle' : 'Add Row', undefined, '#30D158')}
+            </ToolbarInteractiveButton>
           )}
 
           {showDuplicateRow && onDuplicateRow && (
-            <button
-              type="button"
+            <ToolbarInteractiveButton
+              theme={theme}
+              appearance={appearance}
+              displayMode={displayMode}
               disabled={!canDup}
               onClick={onDuplicateRow}
               title={isTR ? 'Seçili Satırı Çoğalt (Ctrl+Shift+D)' : 'Duplicate Selected Row'}
-              style={btnStyle(!canDup)}
             >
-              {renderBtnContent(
-                'content_copy',
-                isTR ? 'Çoğalt' : 'Duplicate',
-                undefined,
-                theme.dom.accentColor
-              )}
-            </button>
+              {() =>
+                renderBtnContent(
+                  'content_copy',
+                  isTR ? 'Çoğalt' : 'Duplicate',
+                  undefined,
+                  theme.dom.accentColor
+                )
+              }
+            </ToolbarInteractiveButton>
           )}
 
           {showDeleteRow && onDeleteRow && (
-            <button
-              type="button"
+            <ToolbarInteractiveButton
+              theme={theme}
+              appearance={appearance}
+              displayMode={displayMode}
+              tone={canDel ? 'danger' : 'default'}
               disabled={!canDel}
               onClick={onDeleteRow}
               title={
@@ -396,42 +384,31 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                   ? 'Seçili Satırı Sil'
                   : 'Delete Selected Row'
               }
-              style={{
-                ...btnStyle(!canDel),
-                color: canDel ? '#FF453A' : theme.dom.toolbarText,
-              }}
             >
-              {renderBtnContent(
-                'delete',
-                selectedRowCount > 0
-                  ? isTR
-                    ? `Sil (${selectedRowCount})`
-                    : `Delete (${selectedRowCount})`
-                  : isTR
-                  ? 'Sil'
-                  : 'Delete',
-                undefined,
-                canDel ? '#FF453A' : undefined
-              )}
-            </button>
+              {(iconColor) =>
+                renderBtnContent(
+                  'delete',
+                  selectedRowCount > 0
+                    ? isTR
+                      ? `Sil (${selectedRowCount})`
+                      : `Delete (${selectedRowCount})`
+                    : isTR
+                    ? 'Sil'
+                    : 'Delete',
+                  undefined,
+                  canDel ? iconColor : undefined
+                )
+              }
+            </ToolbarInteractiveButton>
           )}
 
           {(!isMobile || showMobileMore) && toolbarConfig?.showSelectionModeSwitch && onSelectionModeChange && (
             <select
               value={selectionMode}
+              data-toolbar-appearance={appearance}
               onChange={(e) => onSelectionModeChange(e.target.value as RowSelectionMode)}
               title={isTR ? 'Satır Seçim Modu' : 'Row Selection Mode'}
-              style={{
-                padding: '4px 8px',
-                backgroundColor: theme.dom.inputBg,
-                color: theme.dom.inputText,
-                border: `1px solid ${theme.dom.inputBorder}`,
-                borderRadius: 6,
-                outline: 'none',
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              style={getToolbarSelectStyle(theme, appearance)}
             >
               <option value="none">{isTR ? 'Seçim: Hücre (Yok)' : 'Select: Cell Only'}</option>
               <option value="single">{isTR ? 'Seçim: Tekli (Single)' : 'Select: Single Row'}</option>
@@ -450,24 +427,26 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                   margin: '0 2px',
                 }}
               />
-              <button
-                type="button"
+              <ToolbarInteractiveButton
+                theme={theme}
+                appearance={appearance}
+                displayMode={displayMode}
                 disabled={!canUndo || !canEdit}
                 onClick={onUndo}
                 title={isTR ? 'Geri Al (Ctrl+Z)' : 'Undo (Ctrl+Z)'}
-                style={btnStyle(!canUndo || !canEdit)}
               >
-                {renderBtnContent('undo', isTR ? 'Geri Al' : 'Undo')}
-              </button>
-              <button
-                type="button"
+                {() => renderBtnContent('undo', isTR ? 'Geri Al' : 'Undo')}
+              </ToolbarInteractiveButton>
+              <ToolbarInteractiveButton
+                theme={theme}
+                appearance={appearance}
+                displayMode={displayMode}
                 disabled={!canRedo || !canEdit}
                 onClick={onRedo}
                 title={isTR ? 'İleri Al (Ctrl+Y)' : 'Redo (Ctrl+Y)'}
-                style={btnStyle(!canRedo || !canEdit)}
               >
-                {renderBtnContent('redo', isTR ? 'İleri Al' : 'Redo')}
-              </button>
+                {() => renderBtnContent('redo', isTR ? 'İleri Al' : 'Redo')}
+              </ToolbarInteractiveButton>
             </>
           )}
 
@@ -507,22 +486,14 @@ export const ToolBar: React.FC<ToolBarProps> = ({
               <input
                 type="text"
                 data-sheetgl-search="true"
+                data-toolbar-appearance={appearance}
                 placeholder={locale.searchPlaceholder}
                 value={searchKeyword}
                 onChange={(e) => onSearchChange(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
                 onKeyDown={(e) => e.stopPropagation()}
-                style={{
-                  width: '100%',
-                  padding: '5px 26px 5px 28px',
-                  backgroundColor: theme.dom.inputBg,
-                  color: theme.dom.inputText,
-                  border: `1px solid ${theme.dom.inputBorder}`,
-                  borderRadius: 6,
-                  outline: 'none',
-                  fontSize: 12,
-                  fontFamily: theme.fontFamily,
-                  boxSizing: 'border-box',
-                }}
+                style={getToolbarInputStyle(theme, appearance, searchFocused)}
               />
               {searchKeyword && (
                 <button
@@ -558,22 +529,17 @@ export const ToolBar: React.FC<ToolBarProps> = ({
               />
               <select
                 value=""
+                data-toolbar-appearance={appearance}
                 disabled={permissions?.allowGrouping === false}
                 onChange={(e) => {
                   if (e.target.value) {
                     onToggleGroupColumn(e.target.value);
                   }
                 }}
-                style={{
+                style={getToolbarSelectStyle(theme, appearance, {
                   padding: '5px 8px 5px 24px',
-                  backgroundColor: theme.dom.inputBg,
-                  color: theme.dom.inputText,
-                  border: `1px solid ${theme.dom.inputBorder}`,
-                  borderRadius: 6,
-                  outline: 'none',
-                  fontSize: 11,
-                  cursor: 'pointer',
-                }}
+                  fontWeight: 500,
+                })}
               >
                 <option value="">{locale.addGroup}</option>
                 {availableColumns
@@ -588,34 +554,37 @@ export const ToolBar: React.FC<ToolBarProps> = ({
           )}
 
           {showClearFilters && activeFilterCount > 0 && onClearAllFilters && (
-            <button
-              type="button"
+            <ToolbarInteractiveButton
+              theme={theme}
+              appearance={appearance}
+              displayMode={displayMode}
+              tone={appearance === 'glass' ? 'active' : 'default'}
+              active={appearance === 'glass'}
               onClick={onClearAllFilters}
               title={isTR ? 'Tüm aktif filtreleri temizle' : 'Clear all active filters'}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: displayMode === 'icon' ? '5px 7px' : '4px 8px',
-                borderRadius: 6,
-                border: `1px solid ${theme.dom.accentColor}`,
-                backgroundColor: theme.isDark
-                  ? 'rgba(10,132,255,0.16)'
-                  : 'rgba(0,122,255,0.1)',
-                color: theme.dom.accentColor,
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
+              styleOverride={
+                appearance === 'default'
+                  ? {
+                      gap: 4,
+                      padding: displayMode === 'icon' ? '5px 7px' : '4px 8px',
+                      border: `1px solid ${theme.dom.accentColor}`,
+                      backgroundColor: theme.isDark
+                        ? 'rgba(10,132,255,0.16)'
+                        : 'rgba(0,122,255,0.1)',
+                      color: theme.dom.accentColor,
+                    }
+                  : undefined
+              }
             >
-              {renderBtnContent(
-                'filter_alt_off',
-                isTR ? `Filtreler (${activeFilterCount})` : `Filters (${activeFilterCount})`,
-                undefined,
-                theme.dom.accentColor
-              )}
-            </button>
+              {(iconColor) =>
+                renderBtnContent(
+                  'filter_alt_off',
+                  isTR ? `Filtreler (${activeFilterCount})` : `Filters (${activeFilterCount})`,
+                  undefined,
+                  appearance === 'glass' ? iconColor : theme.dom.accentColor
+                )
+              }
+            </ToolbarInteractiveButton>
           )}
         </div>
 
@@ -624,99 +593,89 @@ export const ToolBar: React.FC<ToolBarProps> = ({
           {/* Batch Save / Discard Controls */}
           {showBatchActions && pendingChangesCount > 0 && (
             <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '2px 6px',
-                borderRadius: 7,
-                backgroundColor: theme.isDark
-                  ? 'rgba(48, 209, 88, 0.14)'
-                  : 'rgba(52, 199, 89, 0.12)',
-                border: '1px solid rgba(48, 209, 88, 0.4)',
-              }}
+              data-toolbar-appearance={appearance}
+              style={getToolbarBatchContainerStyle(theme, appearance)}
             >
-              <button
-                type="button"
+              <ToolbarInteractiveButton
+                theme={theme}
+                appearance={appearance}
+                displayMode="icon-text"
+                tone="success"
+                compact
                 onClick={onInspectBatchChanges || onSaveBatch}
                 title={
                   isTR
                     ? 'Bekleyen değişiklikleri ve silinecek satırları incelemek için tıklayın'
                     : 'Click to inspect pending changes and rows marked for deletion'
                 }
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#30D158',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  padding: '3px 7px',
-                  borderRadius: 5,
-                  border: '1px dashed rgba(48, 209, 88, 0.55)',
-                  backgroundColor: 'rgba(48, 209, 88, 0.1)',
-                  cursor: 'pointer',
-                }}
+                styleOverride={
+                  appearance === 'default'
+                    ? {
+                        fontWeight: 700,
+                        color: '#30D158',
+                        border: '1px dashed rgba(48, 209, 88, 0.55)',
+                        backgroundColor: 'rgba(48, 209, 88, 0.1)',
+                      }
+                    : { borderStyle: 'dashed' }
+                }
               >
-                <MaterialIcon name="pending_actions" size={14} color="#30D158" />
-                <span>
-                  {pendingChangesCount} {isTR ? 'Değişiklik' : 'Unsaved'}
-                </span>
-              </button>
+                {(iconColor) => (
+                  <>
+                    <MaterialIcon
+                      name="pending_actions"
+                      size={14}
+                      color={appearance === 'glass' ? iconColor : '#30D158'}
+                    />
+                    <span>
+                      {pendingChangesCount} {isTR ? 'Değişiklik' : 'Unsaved'}
+                    </span>
+                  </>
+                )}
+              </ToolbarInteractiveButton>
               {onSaveBatch && (
-                <button
-                  type="button"
+                <ToolbarInteractiveButton
+                  theme={theme}
+                  appearance={appearance}
+                  displayMode={displayMode}
+                  tone="success"
+                  compact
                   onClick={onSaveBatch}
                   title={isTR ? 'Toplu Kaydet (Batch Save)' : 'Batch Save Changes'}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: displayMode === 'icon' ? '4px 6px' : '3px 8px',
-                    borderRadius: 5,
-                    border: 'none',
-                    backgroundColor: '#30D158',
-                    color: '#FFFFFF',
-                    fontSize: 11,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
                 >
-                  {renderBtnContent(
-                    'save',
-                    isTR ? 'Toplu Kaydet' : 'Batch Save',
-                    undefined,
-                    '#FFFFFF',
-                    14
-                  )}
-                </button>
+                  {(iconColor) =>
+                    renderBtnContent(
+                      'save',
+                      isTR ? 'Toplu Kaydet' : 'Batch Save',
+                      undefined,
+                      iconColor ?? '#FFFFFF',
+                      14
+                    )
+                  }
+                </ToolbarInteractiveButton>
               )}
               {onDiscardBatch && (
-                <button
-                  type="button"
+                <ToolbarInteractiveButton
+                  theme={theme}
+                  appearance={appearance}
+                  displayMode={displayMode}
+                  tone="default"
+                  compact
                   onClick={onDiscardBatch}
                   title={isTR ? 'Değişiklikleri Geri Al' : 'Discard Changes'}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: displayMode === 'icon' ? '4px 6px' : '3px 7px',
-                    borderRadius: 5,
-                    border: `1px solid ${theme.dom.inputBorder}`,
-                    backgroundColor: 'transparent',
-                    color: theme.dom.toolbarText,
-                    fontSize: 11,
-                    cursor: 'pointer',
-                  }}
+                  styleOverride={
+                    appearance === 'default' ? { backgroundColor: 'transparent' } : undefined
+                  }
                 >
-                  {renderBtnContent(
-                    'restore',
-                    isTR ? 'Vazgeç' : 'Discard',
-                    undefined,
-                    undefined,
-                    14
-                  )}
-                </button>
+                  {() =>
+                    renderBtnContent(
+                      'restore',
+                      isTR ? 'Vazgeç' : 'Discard',
+                      undefined,
+                      undefined,
+                      14
+                    )
+                  }
+                </ToolbarInteractiveButton>
               )}
             </div>
           )}
@@ -724,20 +683,13 @@ export const ToolBar: React.FC<ToolBarProps> = ({
           {/* Toolbar Button Display Mode Switcher (Icon | Icon+Text | Text) */}
           {(!isMobile || showMobileMore) && allowDisplayModeSwitch && onUpdateToolbarConfig && (
             <div
+              data-toolbar-appearance={appearance}
               title={
                 isTR
                   ? 'Toolbar Buton Görünümü: İkon / İkon+Metin / Metin'
                   : 'Toolbar Button Display Mode: Icon / Icon+Text / Text'
               }
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                backgroundColor: theme.dom.inputBg,
-                border: `1px solid ${theme.dom.inputBorder}`,
-                borderRadius: 6,
-                padding: 1,
-                gap: 1,
-              }}
+              style={getToolbarSegmentedContainerStyle(theme, appearance)}
             >
               {(
                 [
@@ -767,21 +719,11 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                     key={opt.mode}
                     type="button"
                     title={opt.tip}
+                    aria-pressed={active}
+                    data-toolbar-appearance={appearance}
+                    data-active={active ? 'true' : undefined}
                     onClick={() => onUpdateToolbarConfig({ buttonDisplayMode: opt.mode })}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 3,
-                      padding: '3px 6px',
-                      borderRadius: 4,
-                      border: 'none',
-                      backgroundColor: active ? theme.dom.accentColor : 'transparent',
-                      color: active ? '#FFFFFF' : theme.dom.toolbarText,
-                      fontSize: 10,
-                      fontWeight: active ? 700 : 500,
-                      cursor: 'pointer',
-                      fontFamily: theme.fontFamily,
-                    }}
+                    style={getToolbarSegmentItemStyle(theme, appearance, active)}
                   >
                     <MaterialIcon
                       name={opt.icon}
@@ -812,6 +754,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({
               />
               <select
                 value={permissions?.mode || 'write'}
+                data-toolbar-appearance={appearance}
                 onChange={(e) => {
                   const mode = e.target.value as 'write' | 'read' | 'readonly';
                   onPermissionsChange({
@@ -825,21 +768,10 @@ export const ToolBar: React.FC<ToolBarProps> = ({
                   });
                 }}
                 title={isTR ? 'Tablo Yetki Modu (Permissions)' : 'Grid Permission Mode'}
-                style={{
+                style={getToolbarSelectStyle(theme, appearance, {
                   padding: '4px 8px 4px 24px',
-                  backgroundColor: isReadonlyMode
-                    ? 'rgba(255, 159, 10, 0.16)'
-                    : theme.dom.inputBg,
-                  color: isReadonlyMode ? '#FF9F0A' : theme.dom.inputText,
-                  border: `1px solid ${
-                    isReadonlyMode ? 'rgba(255,159,10,0.4)' : theme.dom.inputBorder
-                  }`,
-                  borderRadius: 6,
-                  outline: 'none',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+                  warning: isReadonlyMode,
+                })}
               >
                 <option value="write">
                   {isTR ? 'Yetki: Yazma (Write)' : 'Perm: Write (Full)'}
@@ -857,23 +789,27 @@ export const ToolBar: React.FC<ToolBarProps> = ({
           {/* Column, Toolbar & Summary Settings Popover Toggle */}
           {showColumnSettings && (
             <div style={{ position: 'relative' }}>
-              <button
-                type="button"
+              <ToolbarInteractiveButton
+                theme={theme}
+                appearance={appearance}
+                displayMode={displayMode}
+                active={showColSettings}
                 title={
                   isTR
                     ? 'Sütun, Toolbar ve Özet Satırı Ayarları'
                     : 'Columns, Toolbar & Summary Settings'
                 }
                 onClick={() => setShowColSettings((v) => !v)}
-                style={btnStyle(false, showColSettings)}
               >
-                {renderBtnContent(
-                  'tune',
-                  isTR ? 'Ayarlar' : 'Configure',
-                  undefined,
-                  showColSettings ? '#FFFFFF' : undefined
-                )}
-              </button>
+                {(iconColor) =>
+                  renderBtnContent(
+                    'tune',
+                    isTR ? 'Ayarlar' : 'Configure',
+                    undefined,
+                    showColSettings ? iconColor ?? '#FFFFFF' : undefined
+                  )
+                }
+              </ToolbarInteractiveButton>
 
               {showColSettings && (
                 <div
@@ -1474,18 +1410,12 @@ export const ToolBar: React.FC<ToolBarProps> = ({
           {(!isMobile || showMobileMore) && showLocaleSwitch && onLocaleChange && (
             <select
               value={locale.code}
+              data-toolbar-appearance={appearance}
               onChange={(e) => onLocaleChange(e.target.value)}
-              style={{
+              style={getToolbarSelectStyle(theme, appearance, {
                 padding: '4px 7px',
-                backgroundColor: theme.dom.inputBg,
-                color: theme.dom.inputText,
-                border: `1px solid ${theme.dom.inputBorder}`,
-                borderRadius: 6,
-                outline: 'none',
-                fontSize: 11,
-                cursor: 'pointer',
                 fontWeight: 500,
-              }}
+              })}
             >
               <option value="en-US">EN</option>
               <option value="tr-TR">TR</option>
@@ -1495,17 +1425,12 @@ export const ToolBar: React.FC<ToolBarProps> = ({
           {(!isMobile || showMobileMore) && showThemeSwitch && (
             <select
               value={currentThemeName}
+              data-toolbar-appearance={appearance}
               onChange={(e) => onThemeChange(e.target.value as ThemeInput)}
-              style={{
+              style={getToolbarSelectStyle(theme, appearance, {
                 padding: '4px 7px',
-                backgroundColor: theme.dom.inputBg,
-                color: theme.dom.inputText,
-                border: `1px solid ${theme.dom.inputBorder}`,
-                borderRadius: 6,
-                outline: 'none',
-                fontSize: 11,
-                cursor: 'pointer',
-              }}
+                fontWeight: 500,
+              })}
             >
               <option value="apple-light">Apple Light</option>
               <option value="apple-dark">Apple Dark</option>
@@ -1518,40 +1443,49 @@ export const ToolBar: React.FC<ToolBarProps> = ({
           {rightCustomItems.map(renderCustomItem)}
 
           {(!isMobile || showMobileMore) && showExportExcel && permissions?.allowExport !== false && onExportExcel && (
-            <button
-              type="button"
+            <ToolbarInteractiveButton
+              theme={theme}
+              appearance={appearance}
+              displayMode={displayMode}
               onClick={() => onExportExcel()}
               title={locale.exportExcel || (isTR ? 'Excel İndir' : 'Export Excel')}
-              style={btnStyle(false, false)}
             >
-              {renderBtnContent('table_chart', locale.exportExcel || (isTR ? 'Excel' : 'Excel'), undefined)}
-            </button>
+              {() =>
+                renderBtnContent('table_chart', locale.exportExcel || (isTR ? 'Excel' : 'Excel'), undefined)
+              }
+            </ToolbarInteractiveButton>
           )}
 
           {(!isMobile || showMobileMore) && showExportCsv && permissions?.allowExport !== false && (
-            <button
-              type="button"
+            <ToolbarInteractiveButton
+              theme={theme}
+              appearance={appearance}
+              displayMode={displayMode}
+              tone="primary"
               onClick={() => onExportCsv?.()}
               title={locale.exportCsv}
-              style={btnStyle(false, true)}
             >
-              {renderBtnContent('download', locale.exportCsv, undefined, '#FFFFFF')}
-            </button>
+              {(iconColor) => renderBtnContent('download', locale.exportCsv, undefined, iconColor ?? '#FFFFFF')}
+            </ToolbarInteractiveButton>
           )}
 
           {isMobile && (
-            <button
-              type="button"
+            <ToolbarInteractiveButton
+              theme={theme}
+              appearance={appearance}
+              displayMode="icon"
+              active={showMobileMore}
               onClick={() => setShowMobileMore((v) => !v)}
               title={isTR ? 'Diğer Araçları Göster/Gizle' : 'Toggle Extra Toolbar Controls'}
-              style={btnStyle(false, showMobileMore, 'icon')}
             >
-              <MaterialIcon
-                name={showMobileMore ? 'expand_less' : 'more_horiz'}
-                size={16}
-                color={showMobileMore ? '#FFFFFF' : undefined}
-              />
-            </button>
+              {(iconColor) => (
+                <MaterialIcon
+                  name={showMobileMore ? 'expand_less' : 'more_horiz'}
+                  size={16}
+                  color={showMobileMore ? iconColor ?? '#FFFFFF' : undefined}
+                />
+              )}
+            </ToolbarInteractiveButton>
           )}
         </div>
       </div>
@@ -1623,58 +1557,54 @@ export const ToolBar: React.FC<ToolBarProps> = ({
 
           <div style={{ display: 'flex', gap: 6 }}>
             {onExpandAllGroups && (
-              <button
-                type="button"
+              <ToolbarInteractiveButton
+                theme={theme}
+                appearance={appearance}
+                displayMode={displayMode}
+                compact
                 onClick={onExpandAllGroups}
                 title={isTR ? 'Tüm Grupları Aç' : 'Expand All Groups'}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  padding: '2px 8px',
-                  fontSize: 10,
-                  borderRadius: 4,
-                  border: `1px solid ${theme.dom.inputBorder}`,
-                  backgroundColor: 'transparent',
-                  color: theme.dom.toolbarText,
-                  cursor: 'pointer',
-                }}
+                styleOverride={
+                  appearance === 'default'
+                    ? { padding: '2px 8px', fontSize: 10, borderRadius: 4, backgroundColor: 'transparent' }
+                    : { padding: '2px 8px', fontSize: 10 }
+                }
               >
-                {renderBtnContent(
-                  'unfold_more',
-                  isTR ? 'Tümünü Aç' : 'Expand All',
-                  undefined,
-                  undefined,
-                  13
-                )}
-              </button>
+                {() =>
+                  renderBtnContent(
+                    'unfold_more',
+                    isTR ? 'Tümünü Aç' : 'Expand All',
+                    undefined,
+                    undefined,
+                    13
+                  )
+                }
+              </ToolbarInteractiveButton>
             )}
             {onCollapseAllGroups && (
-              <button
-                type="button"
+              <ToolbarInteractiveButton
+                theme={theme}
+                appearance={appearance}
+                displayMode={displayMode}
+                compact
                 onClick={onCollapseAllGroups}
                 title={isTR ? 'Tüm Grupları Kapat' : 'Collapse All Groups'}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  padding: '2px 8px',
-                  fontSize: 10,
-                  borderRadius: 4,
-                  border: `1px solid ${theme.dom.inputBorder}`,
-                  backgroundColor: 'transparent',
-                  color: theme.dom.toolbarText,
-                  cursor: 'pointer',
-                }}
+                styleOverride={
+                  appearance === 'default'
+                    ? { padding: '2px 8px', fontSize: 10, borderRadius: 4, backgroundColor: 'transparent' }
+                    : { padding: '2px 8px', fontSize: 10 }
+                }
               >
-                {renderBtnContent(
-                  'unfold_less',
-                  isTR ? 'Tümünü Kapat' : 'Collapse All',
-                  undefined,
-                  undefined,
-                  13
-                )}
-              </button>
+                {() =>
+                  renderBtnContent(
+                    'unfold_less',
+                    isTR ? 'Tümünü Kapat' : 'Collapse All',
+                    undefined,
+                    undefined,
+                    13
+                  )
+                }
+              </ToolbarInteractiveButton>
             )}
           </div>
         </div>

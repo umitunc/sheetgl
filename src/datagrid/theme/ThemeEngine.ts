@@ -1,4 +1,8 @@
-import { IGridThemeTokens } from './IGridTheme';
+import {
+  IGridThemeTokens,
+  resolveButtonGlassTokens,
+  resolveThemeButtonAppearance,
+} from './IGridTheme';
 import { appleLight } from './presets/appleLight';
 import { appleDark } from './presets/appleDark';
 import { googleLight } from './presets/googleLight';
@@ -59,6 +63,13 @@ export class ThemeEngine {
     s.setProperty('--grid-button-hover-bg', theme.dom.buttonHoverBg);
     s.setProperty('--grid-badge-bg', theme.dom.badgeBg);
     s.setProperty('--grid-badge-text', theme.dom.badgeText);
+
+    const glassTokens = resolveButtonGlassTokens(theme);
+    s.setProperty('--grid-button-appearance', resolveThemeButtonAppearance(theme));
+    s.setProperty('--grid-button-glass-bg', glassTokens.bg);
+    s.setProperty('--grid-button-glass-border', glassTokens.border);
+    s.setProperty('--grid-button-glass-hover-bg', glassTokens.hoverBg);
+    s.setProperty('--grid-button-glass-shadow', glassTokens.shadow);
   }
 
   public static watchSystem(onChange: (isDark: boolean) => void): () => void {

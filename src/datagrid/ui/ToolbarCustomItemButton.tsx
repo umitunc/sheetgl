@@ -1,15 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import type { IGridThemeTokens, ToolbarAppearance } from '../theme/IGridTheme';
 import type { GridToolbarCustomItem, ToolbarButtonDisplayMode } from '../types/grid';
+import { ToolbarButtonTone, getToolbarButtonStyle } from './toolbarAppearance';
 
-interface ToolbarCustomItemButtonProps {
+export interface ToolbarCustomItemButtonProps {
   item: GridToolbarCustomItem;
   itemMode: ToolbarButtonDisplayMode;
-  isPrimary?: boolean;
-  isDanger?: boolean;
-  isSuccess?: boolean;
-  baseStyle: React.CSSProperties;
-  isDark?: boolean;
+  theme: IGridThemeTokens;
+  appearance: ToolbarAppearance;
   renderBtnContent: (
     icon: string,
     label: string,
@@ -18,23 +17,43 @@ interface ToolbarCustomItemButtonProps {
   ) => React.ReactNode;
 }
 
+function resolveCustomItemTone(item: GridToolbarCustomItem): ToolbarButtonTone {
+  if (item.variant === 'danger') return 'danger';
+  if (item.variant === 'success') return 'success';
+  if (item.variant === 'primary') return 'primary';
+  if (item.active) return 'active';
+  return 'default';
+}
+
 export const ToolbarCustomItemButton: React.FC<ToolbarCustomItemButtonProps> = ({
   item,
   itemMode,
-  isPrimary,
-  isDanger,
-  isSuccess,
-  baseStyle,
-  isDark,
+  theme,
+  appearance,
   renderBtnContent,
 }) => {
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number; alignRight: boolean } | null>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const timerRef = useRef<number | null>(null);
 
+  const isDark = theme.isDark;
+  const isGlass = appearance === 'glass';
   const titleText = item.tooltip || item.label;
   const hasDescription = Boolean(item.tooltipDescription);
+  const tone = resolveCustomItemTone(item);
+
+  const { style: resolvedStyle, iconColor } = getToolbarButtonStyle({
+    theme,
+    appearance,
+    tone,
+    displayMode: itemMode,
+    disabled: item.disabled,
+    hovered,
+    pressed,
+  });
 
   const showTooltip = () => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -90,8 +109,12 @@ export const ToolbarCustomItemButton: React.FC<ToolbarCustomItemButtonProps> = (
               boxShadow: isDark
                 ? '0 10px 28px rgba(0, 0, 0, 0.48)'
                 : '0 10px 28px rgba(15, 23, 42, 0.14)',
-              backdropFilter: 'blur(14px)',
-              WebkitBackdropFilter: 'blur(14px)',
+              ...(isGlass
+                ? {
+                    backdropFilter: 'blur(14px)',
+                    WebkitBackdropFilter: 'blur(14px)',
+                  }
+                : {}),
               fontFamily: 'inherit',
               lineHeight: 1.35,
             }}
@@ -148,24 +171,33 @@ export const ToolbarCustomItemButton: React.FC<ToolbarCustomItemButtonProps> = (
         type="button"
         disabled={item.disabled}
         aria-label={titleText}
+        aria-pressed={item.active !== undefined ? item.active : undefined}
+        data-toolbar-appearance={appearance}
+        data-toolbar-tone={tone}
+        data-toolbar-custom-id={item.id}
+        data-active={item.active ? 'true' : undefined}
         onClick={() => {
           hideTooltip();
           item.onClick();
         }}
-        onMouseEnter={showTooltip}
-        onMouseLeave={hideTooltip}
+        onMouseEnter={() => {
+          if (!item.disabled) setHovered(true);
+          showTooltip();
+        }}
+        onMouseLeave={() => {
+          setHovered(false);
+          setPressed(false);
+          hideTooltip();
+        }}
+        onMouseDown={() => {
+          if (!item.disabled) setPressed(true);
+        }}
+        onMouseUp={() => setPressed(false)}
         onFocus={showTooltip}
         onBlur={hideTooltip}
-        style={baseStyle}
+        style={resolvedStyle}
       >
-        {item.icon
-          ? renderBtnContent(
-              item.icon,
-              item.label,
-              itemMode,
-              isPrimary || isSuccess ? '#FFFFFF' : isDanger ? '#FF453A' : undefined
-            )
-          : item.label}
+        {item.icon ? renderBtnContent(item.icon, item.label, itemMode, iconColor) : item.label}
       </button>
       {tooltipNode}
     </>

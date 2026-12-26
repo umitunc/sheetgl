@@ -1,14 +1,16 @@
 import React from 'react';
 import { MaterialIcon } from '../../../datagrid/ui/MaterialIcon';
-import { GridSummaryConfig, ToolbarButtonDisplayMode } from '../../../datagrid/types/grid';
+import { GridSummaryConfig, ToolbarAppearance, ToolbarButtonDisplayMode } from '../../../datagrid/types/grid';
 import { DocThemeColors } from '../../types';
 
 export interface ToolbarSummaryControlsProps {
   isTR: boolean;
   colors: DocThemeColors;
   toolbarMode: ToolbarButtonDisplayMode;
+  toolbarAppearance: ToolbarAppearance;
   summaryConfig: GridSummaryConfig;
   onToolbarModeChange: (mode: ToolbarButtonDisplayMode) => void;
+  onToolbarAppearanceChange: (appearance: ToolbarAppearance) => void;
   onSummaryConfigChange: React.Dispatch<React.SetStateAction<GridSummaryConfig>>;
 }
 
@@ -16,8 +18,10 @@ export const ToolbarSummaryControls: React.FC<ToolbarSummaryControlsProps> = ({
   isTR,
   colors,
   toolbarMode,
+  toolbarAppearance,
   summaryConfig,
   onToolbarModeChange,
+  onToolbarAppearanceChange,
   onSummaryConfigChange,
 }) => {
   const modeOptions: Array<{
@@ -92,6 +96,61 @@ export const ToolbarSummaryControls: React.FC<ToolbarSummaryControlsProps> = ({
               color={toolbarMode === m.mode ? colors.accent : undefined}
             />
             <span>{m.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span
+          style={{
+            fontWeight: 800,
+            fontSize: 13.5,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+          }}
+        >
+          <MaterialIcon name="auto_awesome" size={18} color={colors.accent} />
+          {isTR ? 'Toolbar Yüzey Modu:' : 'Toolbar Appearance:'}
+        </span>
+        {(
+          [
+            {
+              value: 'default' as ToolbarAppearance,
+              icon: 'bolt',
+              label: isTR ? "Performans ('default')" : "Performance ('default')",
+            },
+            {
+              value: 'glass' as ToolbarAppearance,
+              icon: 'blur_on',
+              label: isTR ? "Kalite Cam ('glass')" : "Quality Glass ('glass')",
+            },
+          ] as const
+        ).map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onToolbarAppearanceChange(opt.value)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 12px',
+              borderRadius: 8,
+              border: `1px solid ${toolbarAppearance === opt.value ? colors.accent : colors.border}`,
+              backgroundColor: toolbarAppearance === opt.value ? colors.accentBg : colors.surface,
+              color: toolbarAppearance === opt.value ? colors.accent : colors.text,
+              fontWeight: 700,
+              fontSize: 12.5,
+              cursor: 'pointer',
+            }}
+          >
+            <MaterialIcon
+              name={opt.icon}
+              size={15}
+              color={toolbarAppearance === opt.value ? colors.accent : undefined}
+            />
+            <span>{opt.label}</span>
           </button>
         ))}
       </div>

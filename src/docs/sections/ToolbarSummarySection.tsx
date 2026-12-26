@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GridSummaryConfig, ToolbarButtonDisplayMode } from '../../datagrid/types/grid';
+import { GridSummaryConfig, ToolbarAppearance, ToolbarButtonDisplayMode } from '../../datagrid/types/grid';
 import { DocThemeColors } from '../types';
 import { ALL_COLUMNS_DEMO_DATA, DOC_STATUS_OPTIONS } from '../data/docOptionsAndRows';
 import { LiveDemoBox } from '../components/LiveDemoBox';
@@ -23,6 +23,8 @@ export const ToolbarSummarySection: React.FC<ToolbarSummarySectionProps> = ({
   colors,
 }) => {
   const [toolbarModeDemo, setToolbarModeDemo] = useState<ToolbarButtonDisplayMode>('icon-text');
+  const [toolbarAppearanceDemo, setToolbarAppearanceDemo] = useState<ToolbarAppearance>('glass');
+  const [activeTabDemo, setActiveTabDemo] = useState<'all' | 'pending'>('all');
   const [summaryDemoConfig, setSummaryDemoConfig] = useState<GridSummaryConfig>({
     visible: true,
     showTotalCount: true,
@@ -37,8 +39,10 @@ export const ToolbarSummarySection: React.FC<ToolbarSummarySectionProps> = ({
         isTR={isTR}
         colors={colors}
         toolbarMode={toolbarModeDemo}
+        toolbarAppearance={toolbarAppearanceDemo}
         summaryConfig={summaryDemoConfig}
         onToolbarModeChange={setToolbarModeDemo}
+        onToolbarAppearanceChange={setToolbarAppearanceDemo}
         onSummaryConfigChange={setSummaryDemoConfig}
       />
 
@@ -70,14 +74,33 @@ export const ToolbarSummarySection: React.FC<ToolbarSummarySectionProps> = ({
         colors={colors}
         toolbar={{
           visible: true,
+          appearance: toolbarAppearanceDemo,
           buttonDisplayMode: toolbarModeDemo,
           allowDisplayModeSwitch: true,
           showBrand: false,
-          showGroupBy: false,
+          showGroupBy: true,
           showPermissionsSwitch: false,
           showLocaleSwitch: false,
           showThemeSwitch: false,
           customItems: [
+            {
+              id: 'tab-all',
+              label: isTR ? 'Tüm Kayıtlar' : 'All Records',
+              icon: 'list',
+              position: 'left',
+              variant: 'default',
+              active: activeTabDemo === 'all',
+              onClick: () => setActiveTabDemo('all'),
+            },
+            {
+              id: 'tab-pending',
+              label: isTR ? 'Bekleyenler' : 'Pending',
+              icon: 'schedule',
+              position: 'left',
+              variant: 'default',
+              active: activeTabDemo === 'pending',
+              onClick: () => setActiveTabDemo('pending'),
+            },
             {
               id: 'sync-erp',
               label: isTR ? 'ERP Yenile' : 'Sync ERP',
@@ -86,6 +109,23 @@ export const ToolbarSummarySection: React.FC<ToolbarSummarySectionProps> = ({
               variant: 'primary',
               onClick: () =>
                 alert(isTR ? 'ERP verileri senkronize edildi!' : 'ERP dataset synchronized!'),
+            },
+            {
+              id: 'approve-batch',
+              label: isTR ? 'Onayla' : 'Approve',
+              icon: 'check_circle',
+              position: 'right',
+              variant: 'success',
+              onClick: () =>
+                alert(isTR ? 'Kayıtlar onaylandı!' : 'Records approved!'),
+            },
+            {
+              id: 'reset-filters',
+              label: isTR ? 'Temizle' : 'Reset',
+              icon: 'delete_sweep',
+              position: 'right',
+              variant: 'danger',
+              onClick: () => setActiveTabDemo('all'),
             },
           ],
         }}

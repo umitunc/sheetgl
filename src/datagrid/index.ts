@@ -29,7 +29,8 @@ export type {
 export { initDefaultColumnPlugins } from './columns/initPlugins';
 
 export { ThemeEngine } from './theme/ThemeEngine';
-export type { IGridThemeTokens } from './theme/IGridTheme';
+export type { IGridThemeTokens, ToolbarAppearance, ResolvedButtonGlassTokens } from './theme/IGridTheme';
+export { resolveButtonGlassTokens, resolveThemeButtonAppearance } from './theme/IGridTheme';
 export type { ThemeInput } from './theme/ThemeEngine';
 export { ColumnColorEngine, COLUMN_COLOR_PRESET_LIST } from './theme/ColumnColorEngine';
 export type { ResolvedColumnStyle, ResolvedGroupHeaderStyle } from './theme/ColumnColorEngine';
