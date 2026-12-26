@@ -80,48 +80,53 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
       />
 
       <div
+        id="docs-main-scroll"
         style={{
-          maxWidth: 1160,
-          width: '100%',
-          margin: '0 auto',
-          display: 'flex',
           flex: 1,
-          overflow: 'hidden',
-          gap: isMobile ? 0 : 28,
-          padding: isMobile ? 0 : '0 24px',
-          boxSizing: 'border-box',
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
           position: 'relative',
         }}
       >
-        <DocsSidebar
-          sections={visibleSections}
-          activeSectionId={activeSection.id}
-          activeSubId={activeSubId}
-          expandedSections={expandedSections}
-          expandedSubItems={expandedSubItems}
-          searchQuery={searchQuery}
-          isTR={isTR}
-          colors={colors}
-          isMobile={isMobile}
-          mobileOpen={mobileSidebarOpen}
-          onCloseMobile={() => setMobileSidebarOpen(false)}
-          onSearchChange={setSearchQuery}
-          onSelectSection={handleSelectSection}
-          onToggleExpandSection={handleToggleExpandSection}
-          onToggleExpandSubItem={handleToggleExpandSubItem}
-          onSelectSubItem={handleSelectSubItem}
-        />
-
-        <main
-          id="docs-main-scroll"
+        <div
           style={{
-            flex: 1,
-            minWidth: 0,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            padding: isMobile ? '18px 16px 64px' : '32px 0 72px',
+            maxWidth: 1160,
+            width: '100%',
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: isMobile ? 0 : 28,
+            padding: isMobile ? 0 : '0 24px',
+            boxSizing: 'border-box',
           }}
         >
+          <DocsSidebar
+            sections={visibleSections}
+            activeSectionId={activeSection.id}
+            activeSubId={activeSubId}
+            expandedSections={expandedSections}
+            expandedSubItems={expandedSubItems}
+            searchQuery={searchQuery}
+            isTR={isTR}
+            colors={colors}
+            isMobile={isMobile}
+            mobileOpen={mobileSidebarOpen}
+            onCloseMobile={() => setMobileSidebarOpen(false)}
+            onSearchChange={setSearchQuery}
+            onSelectSection={handleSelectSection}
+            onToggleExpandSection={handleToggleExpandSection}
+            onToggleExpandSubItem={handleToggleExpandSubItem}
+            onSelectSubItem={handleSelectSubItem}
+          />
+
+          <main
+            style={{
+              flex: 1,
+              minWidth: 0,
+              padding: isMobile ? '18px 16px 64px' : '32px 0 72px',
+            }}
+          >
           <div style={{ maxWidth: 780, width: '100%' }}>
             {isMobile && (
               <button
@@ -249,7 +254,8 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
               )}
             </div>
           </div>
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );

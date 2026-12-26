@@ -144,4 +144,23 @@ describe('DocsPortal Integration', () => {
     expect(screen.getByRole('button', { name: 'Columns' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Permissions' })).toBeDefined();
   });
+
+  it('places the docs content scroll container at full viewport width outside main', () => {
+    const { container } = render(
+      <DocsPortal
+        isDark={false}
+        lang="en"
+        onToggleLang={vi.fn()}
+        onToggleTheme={vi.fn()}
+      />
+    );
+
+    const scrollEl = container.querySelector('#docs-main-scroll') as HTMLElement;
+    const mainEl = container.querySelector('main') as HTMLElement;
+    expect(scrollEl).not.toBeNull();
+    expect(scrollEl.style.width).toBe('100%');
+    expect(scrollEl.style.overflowY).toBe('auto');
+    expect(scrollEl.tagName.toLowerCase()).toBe('div');
+    expect(mainEl.style.overflowY).not.toBe('auto');
+  });
 });

@@ -28,10 +28,12 @@ export interface DocsSidebarProps {
 }
 
 const getSidebarStyle = (isMobile: boolean, colors: DocThemeColors): React.CSSProperties => ({
-  position: isMobile ? 'fixed' : 'relative',
-  top: isMobile ? 56 : undefined,
+  position: isMobile ? 'fixed' : 'sticky',
+  top: isMobile ? 56 : 0,
   left: isMobile ? 0 : undefined,
   bottom: isMobile ? 0 : undefined,
+  alignSelf: isMobile ? undefined : 'flex-start',
+  maxHeight: isMobile ? undefined : 'calc(100vh - 60px)',
   width: isMobile ? 'min(280px, 84vw)' : 244,
   backgroundColor: isMobile ? colors.sidebarBg : 'transparent',
   borderRight: `1px solid ${colors.border}`,

@@ -1,4 +1,4 @@
-# SheetGL v2.5.7 — WebGL & HTML5 Canvas Excel DataGrid for React
+# SheetGL v2.5.8 — WebGL & HTML5 Canvas Excel DataGrid for React
 
 > Zero-dependency, MIT-licensed HTML5 Canvas & WebGL Excel DataGrid for React 18/19 by Trunçgil Teknoloji. Renders 100,000+ rows at 60 FPS with 25 column types, Fill Handle, Batch CRUD, and SSRM.
 
