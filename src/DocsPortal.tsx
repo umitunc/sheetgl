@@ -1,4 +1,5 @@
 import React from 'react';
+import { MaterialIcon } from './datagrid/ui/MaterialIcon';
 import { DocsPortalProps } from './docs/types';
 import { useDocsPortal } from './docs/hooks/useDocsPortal';
 import { DocsHeader } from './docs/components/DocsHeader';
@@ -54,7 +55,7 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
   return (
     <div
       style={{
-        width: '100vw',
+        width: '100%',
         height: '100vh',
         display: 'flex',
         flexDirection: 'column',
@@ -78,7 +79,20 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
         onToggleTheme={onToggleTheme}
       />
 
-      <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>
+      <div
+        style={{
+          maxWidth: 1160,
+          width: '100%',
+          margin: '0 auto',
+          display: 'flex',
+          flex: 1,
+          overflow: 'hidden',
+          gap: isMobile ? 0 : 28,
+          padding: isMobile ? 0 : '0 24px',
+          boxSizing: 'border-box',
+          position: 'relative',
+        }}
+      >
         <DocsSidebar
           sections={visibleSections}
           activeSectionId={activeSection.id}
@@ -102,12 +116,13 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
           id="docs-main-scroll"
           style={{
             flex: 1,
+            minWidth: 0,
             overflowY: 'auto',
             overflowX: 'hidden',
-            padding: isMobile ? '18px 14px 64px' : '28px 32px 64px',
+            padding: isMobile ? '18px 16px 64px' : '32px 0 72px',
           }}
         >
-          <div style={{ width: '100%' }}>
+          <div style={{ maxWidth: 780, width: '100%' }}>
             {isMobile && (
               <button
                 type="button"
@@ -124,18 +139,19 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
                   backgroundColor: colors.surface,
                   color: colors.text,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                <span>
-                  📑 {isTR ? 'Bölüm:' : 'Section:'}{' '}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <MaterialIcon name="menu_book" size={16} color={colors.accent} />
+                  <span>{isTR ? 'Bölüm:' : 'Section:'}</span>
                   <strong style={{ color: colors.accent }}>
-                    {isTR ? activeSection.titleTr : activeSection.titleEn}
+                    {isTR ? activeSection.navLabelTr : activeSection.navLabelEn}
                   </strong>
                 </span>
                 <span style={{ color: colors.accent, fontSize: 12 }}>
-                  {isTR ? 'Tüm Konular ▾' : 'All Topics ▾'}
+                  {isTR ? 'Tümü ▾' : 'All ▾'}
                 </span>
               </button>
             )}
@@ -148,8 +164,8 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
                   borderRadius: 6,
                   backgroundColor: colors.accentBg,
                   color: colors.accent,
-                  fontSize: 11.5,
-                  fontWeight: 800,
+                  fontSize: 11,
+                  fontWeight: 700,
                   letterSpacing: '0.06em',
                   marginBottom: 10,
                 }}
@@ -159,9 +175,9 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
               <h1
                 style={{
                   fontSize: isMobile ? 24 : 32,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   margin: '0 0 10px',
-                  letterSpacing: '-0.02em',
+                  letterSpacing: '-0.025em',
                   lineHeight: 1.2,
                 }}
               >
@@ -169,7 +185,7 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
               </h1>
               <p
                 style={{
-                  fontSize: isMobile ? 14.5 : 17,
+                  fontSize: isMobile ? 14.5 : 16,
                   color: colors.muted,
                   margin: 0,
                   lineHeight: 1.6,
@@ -197,12 +213,12 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
                   type="button"
                   onClick={() => handleSelectSection(prevSection.id)}
                   style={{
-                    padding: '12px 18px',
+                    padding: '10px 16px',
                     borderRadius: 10,
                     border: `1px solid ${colors.border}`,
                     backgroundColor: colors.surface,
                     color: colors.text,
-                    fontSize: 14.5,
+                    fontSize: 14,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -218,13 +234,13 @@ export const DocsPortal: React.FC<DocsPortalProps> = ({
                   type="button"
                   onClick={() => handleSelectSection(nextSection.id)}
                   style={{
-                    padding: '12px 18px',
+                    padding: '10px 16px',
                     borderRadius: 10,
                     border: `1px solid ${colors.accent}`,
                     backgroundColor: colors.accentBg,
                     color: colors.accent,
-                    fontSize: 14.5,
-                    fontWeight: 700,
+                    fontSize: 14,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >

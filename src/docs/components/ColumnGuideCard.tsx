@@ -84,11 +84,11 @@ export const ColumnGuideCard: React.FC<ColumnGuideCardProps> = ({
         {isTR ? col.summaryTr : col.summaryEn}
       </p>
 
-      {/* Metadata Grid */}
+      {/* Metadata Stack */}
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          display: 'flex',
+          flexDirection: 'column',
           gap: 12,
           margin: '14px 0 16px',
         }}

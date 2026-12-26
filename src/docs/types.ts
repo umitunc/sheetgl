@@ -24,9 +24,29 @@ export interface DocSubItem {
   children?: DocSubItem[];
 }
 
+export type DocCategory = 'start' | 'data' | 'ux' | 'customize';
+
+export const DOC_CATEGORY_ORDER: readonly DocCategory[] = [
+  'start',
+  'data',
+  'ux',
+  'customize',
+];
+
+export const DOC_CATEGORY_LABELS: Record<DocCategory, { tr: string; en: string }> = {
+  start: { tr: 'Başlangıç', en: 'Start' },
+  data: { tr: 'Veri & Kurallar', en: 'Data & Logic' },
+  ux: { tr: 'Deneyim', en: 'Experience' },
+  customize: { tr: 'Görünüm', en: 'Appearance' },
+};
+
 export interface DocSection {
   id: string;
   step: string;
+  category: DocCategory;
+  icon: string;
+  navLabelTr: string;
+  navLabelEn: string;
   badgeTr: string;
   badgeEn: string;
   titleTr: string;

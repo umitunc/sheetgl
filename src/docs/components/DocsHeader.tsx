@@ -33,16 +33,26 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
     <header
       style={{
         height: isMobile ? 56 : 60,
-        padding: isMobile ? '0 12px' : '0 24px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
         backgroundColor: colors.sidebarBg,
         borderBottom: `1px solid ${colors.border}`,
         flexShrink: 0,
-        gap: 8,
+        display: 'flex',
+        alignItems: 'center',
       }}
     >
+      <div
+        style={{
+          maxWidth: 1160,
+          width: '100%',
+          margin: '0 auto',
+          padding: isMobile ? '0 12px' : '0 24px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
       <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 14 }}>
         {isMobile && onToggleMobileSidebar && (
           <button
@@ -160,13 +170,16 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
           type="button"
           onClick={onToggleLang}
           style={{
-            padding: isMobile ? '6px 8px' : '6px 12px',
+            minWidth: 42,
+            padding: isMobile ? '6px 8px' : '6px 10px',
             borderRadius: 7,
             border: `1px solid ${colors.border}`,
             backgroundColor: colors.surface,
             color: colors.text,
             fontSize: 12.5,
             fontWeight: 700,
+            textAlign: 'center',
+            whiteSpace: 'nowrap',
             cursor: 'pointer',
           }}
         >
@@ -188,6 +201,7 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
             color: colors.text,
             fontSize: 13,
             fontWeight: 600,
+            whiteSpace: 'nowrap',
             cursor: 'pointer',
           }}
         >
@@ -202,20 +216,21 @@ export const DocsHeader: React.FC<DocsHeaderProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: 5,
-            padding: isMobile ? '7px 11px' : '8px 16px',
+            padding: isMobile ? '7px 11px' : '8px 14px',
             borderRadius: 8,
             border: 'none',
             background: 'linear-gradient(135deg, #0284C7 0%, #4F46E5 100%)',
             color: '#FFFFFF',
-            fontSize: isMobile ? 12 : 13.5,
+            fontSize: isMobile ? 12 : 13,
             fontWeight: 700,
             cursor: 'pointer',
             whiteSpace: 'nowrap',
           }}
         >
           <MaterialIcon name="rocket_launch" size={15} color="#FFFFFF" />
-          <span>{isMobile ? 'Demo' : isTR ? 'Canlı Demo (10K Satır)' : 'Full Demo (10K Rows)'}</span>
+          <span>{isMobile ? 'Demo' : isTR ? 'Canlı Demo' : 'Live Demo'}</span>
         </button>
+      </div>
       </div>
     </header>
   );

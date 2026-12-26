@@ -88,16 +88,16 @@ export const LiveDemoBox: React.FC<LiveDemoBoxProps> = ({
       style={{
         margin: '16px 0 22px',
         borderRadius: 14,
-        border: `1px solid ${colors.accent}`,
+        border: `1px solid ${colors.border}`,
         backgroundColor: colors.surface,
         boxShadow: isDark
-          ? '0 10px 28px rgba(0, 0, 0, 0.42)'
-          : '0 6px 20px rgba(2, 132, 199, 0.08)',
+          ? '0 8px 24px rgba(0, 0, 0, 0.34)'
+          : '0 4px 16px rgba(15, 23, 42, 0.05)',
       }}
     >
       <div
         style={{
-          padding: '10px 16px',
+          padding: '10px 14px',
           borderTopLeftRadius: 13,
           borderTopRightRadius: 13,
           backgroundColor: colors.surfaceAlt,
@@ -140,7 +140,7 @@ export const LiveDemoBox: React.FC<LiveDemoBoxProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: 5,
-            padding: '5px 11px',
+            padding: '5px 10px',
             borderRadius: 6,
             border: `1px solid ${colors.border}`,
             backgroundColor: colors.surface,
@@ -150,8 +150,8 @@ export const LiveDemoBox: React.FC<LiveDemoBoxProps> = ({
             cursor: 'pointer',
           }}
         >
-          <MaterialIcon name="restart_alt" size={15} color={colors.accent} />
-          <span>{isTR ? 'Örneği Sıfırla' : 'Reset Demo'}</span>
+          <MaterialIcon name="restart_alt" size={14} color={colors.accent} />
+          <span>{isTR ? 'Sıfırla' : 'Reset'}</span>
         </button>
       </div>
 

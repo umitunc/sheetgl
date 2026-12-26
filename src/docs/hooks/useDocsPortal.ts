@@ -122,6 +122,8 @@ export function useDocsPortal({
     const q = searchQuery.toLowerCase();
     return sections.filter(
       (s) =>
+        s.navLabelTr.toLowerCase().includes(q) ||
+        s.navLabelEn.toLowerCase().includes(q) ||
         s.titleTr.toLowerCase().includes(q) ||
         s.titleEn.toLowerCase().includes(q) ||
         s.subtitleTr.toLowerCase().includes(q) ||

@@ -114,7 +114,7 @@ export const FilteringGroupingSection: React.FC<FilteringGroupingSectionProps> =
               ? 'SheetGL v2.2.5+, sabitlenmiş (pinned) sütunların üzerinde tek parça çizilen tam genişlikli Canvas grup bantları ve O(N) sanal ağaç projeksiyonu sunar. Kontrollü veya kontrolsüz modda groupBy, expandedGroupKeys ve onGroupExpansionChanged proplarıyla çok seviyeli gruplamayı yönetebilirsiniz.'
               : 'SheetGL v2.2.5+ renders continuous full-width Canvas group header bands across pinned zones using an O(N) virtual tree projection. Manage multi-level grouping in controlled or uncontrolled mode via groupBy, expandedGroupKeys, and onGroupExpansionChanged.'}
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[
               {
                 name: 'groupBy?: string[]',
