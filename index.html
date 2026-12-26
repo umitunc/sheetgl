@@ -9,7 +9,7 @@
     <title>SheetGL — WebGL &amp; Canvas Excel DataGrid for React (MIT)</title>
     <meta
       name="description"
-      content="Free MIT-licensed React Excel DataGrid powered by HTML5 Canvas. 100,000+ rows at 60 FPS, 25 column types, Fill Handle, Batch CRUD &amp; zero dependencies."
+      content="Zero-dependency, MIT-licensed React Canvas Excel DataGrid. 100,000+ rows at 60 FPS, 25 column types, Fill Handle, Batch CRUD &amp; SSRM."
     />
     <meta
       name="keywords"
@@ -38,7 +38,7 @@
     <meta
       property="og:description"
       id="og-description"
-      content="Free MIT-licensed React Excel DataGrid powered by HTML5 Canvas. 100,000+ rows at 60 FPS, 25 column types, Fill Handle, Batch CRUD &amp; zero dependencies."
+      content="Zero-dependency, MIT-licensed React Canvas Excel DataGrid. 100,000+ rows at 60 FPS, 25 column types, Fill Handle, Batch CRUD &amp; SSRM."
     />
     <meta property="og:image" content="https://sheetgl.truncgil.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -53,7 +53,7 @@
     <meta
       name="twitter:description"
       id="twitter-description"
-      content="Render 100,000+ rows smoothly in React with native Excel UX, Fill Handle, 25 column plugins, Batch CRUD, and zero dependencies."
+      content="MIT-licensed React Canvas Excel DataGrid. 100,000+ rows at 60 FPS, 25 column types, Fill Handle, Batch CRUD &amp; zero dependencies."
     />
     <meta name="twitter:image" content="https://sheetgl.truncgil.com/og-image.png" />
     <meta name="twitter:image:alt" content="SheetGL — WebGL &amp; Canvas Excel DataGrid for React" />
@@ -95,7 +95,7 @@
             "applicationCategory": "DeveloperApplication",
             "applicationSubCategory": "React UI DataGrid Library",
             "operatingSystem": "Web, Cross-platform",
-            "softwareVersion": "2.2.3",
+            "softwareVersion": "2.5.7",
             "license": "https://opensource.org/licenses/MIT",
             "isAccessibleForFree": true,
             "url": "https://sheetgl.truncgil.com/",
@@ -114,7 +114,7 @@
               "https://github.com/umitunc/sheetgl",
               "https://www.npmjs.com/package/sheetgl"
             ],
-            "description": "Zero-dependency, MIT-licensed HTML5 Canvas & WebGL Excel DataGrid for React 18/19. Renders 100,000+ rows at 60 FPS with 25 built-in column types, Excel Fill Handle, TSV clipboard copy/paste, 3-tier RBAC permissions, async cascading backend triggers, Server-Side Row Model (SSRM), Banded Column Groups, and atomic Batch CRUD.",
+            "description": "Zero-dependency, MIT-licensed HTML5 Canvas & WebGL Excel DataGrid for React 18/19. Renders 100,000+ rows at 60 FPS with 25 column types, Fill Handle, TSV clipboard, RBAC permissions, SSRM, and Batch CRUD.",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -189,7 +189,7 @@
                 "name": "Does SheetGL require a commercial AG Grid or DevExtreme license?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. SheetGL is 100% free and open-source under the MIT license, with zero runtime dependencies. Enterprise features like Excel Fill Handle, multi-column grouping, summaries, and Batch CRUD are included without per-developer licensing fees."
+                  "text": "No. SheetGL is 100% free and MIT-licensed, with Excel Fill Handle, grouping, summaries, and Batch CRUD included."
                 }
               },
               {
@@ -197,7 +197,7 @@
                 "name": "How does SheetGL handle 100,000+ rows without browser lag?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "SheetGL paints only visible viewport cells onto a single high-DPI HTML5 Canvas using O(1) prefix-sum binary search and WeakMap filter caching. A lightweight micro-DOM editor mounts only on the single actively edited cell."
+                  "text": "SheetGL paints only visible cells onto one high-DPI HTML5 Canvas using O(1) prefix-sum search and WeakMap caching."
                 }
               },
               {
@@ -205,7 +205,7 @@
                 "name": "Are Excel shortcuts, Fill Handle, and TSV copy/paste supported?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. SheetGL includes bottom-right Fill Handle auto-incrementing series, right-side quick duplicate (+), Ctrl+C/Ctrl+V native TSV clipboard integration with Microsoft Excel and Google Sheets, Ctrl+D, Ctrl+R, F2 inline edit, 100-step Undo/Redo, and a live Formula Bar."
+                  "text": "Yes. Fill Handle series, TSV Ctrl+C/V, Ctrl+D, Ctrl+R, F2 edit, 100-step Undo/Redo, and a Formula Bar are built in."
                 }
               },
               {
@@ -213,7 +213,7 @@
                 "name": "Does SheetGL support React 18, React 19, and TypeScript?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. SheetGL is written in strict TypeScript with full type definitions (`ColumnDef`, `SheetGLProps`, `GridApi`) and supports React 18 and React 19 with zero external runtime dependencies."
+                  "text": "Yes. Written in strict TypeScript (`ColumnDef`, `SheetGLProps`, `GridApi`) for React 18 and 19 with zero runtime dependencies."
                 }
               },
               {
@@ -221,7 +221,7 @@
                 "name": "How do Batch CRUD and async cascading backend updates work?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "With `batchEditMode={true}`, SheetGL tracks dirty cells visually in green and commits `{ inserted, updated, deleted }` atomically in `onSaving`. Column `setCellValue` callbacks can return a Promise to fetch dependent backend values and update multiple columns."
+                  "text": "`batchEditMode={true}` commits `{ inserted, updated, deleted }` atomically via `onSaving`; async `setCellValue` updates dependent columns."
                 }
               },
               {
@@ -229,7 +229,7 @@
                 "name": "Does SheetGL support Server-Side Row Model (SSRM) for remote datasets?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. SheetGL provides `ServerSideRowStore` and `RemoteDataStore` with block caching, viewport-based lazy fetching, remote sorting, remote filtering, and skeleton loading states for million-row backend APIs."
+                  "text": "Yes. `ServerSideRowStore` and `RemoteDataStore` provide block caching, lazy viewport loading, and remote sort/filter."
                 }
               },
               {
@@ -237,7 +237,7 @@
                 "name": "How many built-in column types does SheetGL include?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "SheetGL ships with 25 built-in column plugins—including text, number, currency, percent, boolean, switch, select, dropdown, multiselect, lookup, object, date, datetime, time, email, url, phone, color, progress, rating, sparkline, action, dropdown-button, pdf, and rfi—plus a custom ColumnTypeRegistry API."
+                  "text": "25 built-in column plugins (text, number, currency, date, lookup, sparkline, pdf, rfi, etc.) plus a custom ColumnTypeRegistry API."
                 }
               }
             ]
@@ -252,10 +252,8 @@
       <main style="max-width: 860px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; line-height: 1.65">
         <h1>SheetGL — WebGL &amp; HTML5 Canvas Excel DataGrid for React (MIT)</h1>
         <p>
-          <strong>SheetGL</strong> is a zero-dependency, MIT-licensed high-performance Excel DataGrid library for React 18 and React 19
-          created by <a href="https://www.truncgil.com">Trunçgil Teknoloji</a>. It renders 100,000+ rows at 60 FPS on a single HTML5 Canvas
-          with 25 built-in column types, Excel Fill Handle, TSV copy/paste, 3-tier RBAC permissions, async cascading backend triggers,
-          Server-Side Row Model (SSRM), and atomic Batch CRUD.
+          <strong>SheetGL</strong> is a zero-dependency, MIT-licensed HTML5 Canvas Excel DataGrid for React 18/19 by
+          <a href="https://www.truncgil.com">Trunçgil Teknoloji</a>. It renders 100,000+ rows at 60 FPS with 25 column types, Fill Handle, TSV copy/paste, RBAC permissions, SSRM, and Batch CRUD.
         </p>
         <h2>Quick Installation</h2>
         <pre><code>npm install sheetgl
